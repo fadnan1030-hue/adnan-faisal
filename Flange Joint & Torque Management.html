@@ -104,7 +104,7 @@ tbody tr:hover{background:rgba(127,127,127,.06);}
     </div>
   </div>
 
-  <div class="notice">&#9888; Reference calculator only. Target torque is derived from nominal bolt diameter, lubrication and gasket factor &mdash; it does <b>not</b> yet account for bolt grade strength. Confirm against your approved bolting procedure / ASME B16.5 data before use in the field.</div>
+  <div class="notice">&#9888; Reference calculator only. Target torque is derived from nominal bolt diameter, lubrication, gasket factor and an indicative bolt-grade strength factor (relative to ASTM A193 B7) &mdash; it is <b>not</b> a substitute for an ASTM A193/A320 stress-area calculation at your actual bolt diameter. Confirm against your approved bolting procedure / ASME B16.5 data before use in the field.</div>
 
   <div class="card">
     <div class="cardHead">
@@ -211,6 +211,19 @@ const gasketFactor={
   "Spiral Wound":1.00, "Spiral Wound + IR":1.05, "Kammprofile":0.95, "CNAF":0.85, "PTFE":0.75,
   "RTJ Ring":1.10, "RTJ BX":1.15
 };
+/* Bolt grade torque factor, relative to ASTM A193 B7 (the material the base
+   torque table above is calibrated against). A weaker grade must be torqued
+   down proportionally to avoid overstressing the bolt; a grade that is not
+   weaker is capped at 1.00 rather than torqued up, since the base table
+   already targets a safe preload and more torque needs its own calculation.
+   These are indicative ratios of minimum proof strength, not a substitute for
+   an ASTM A193/A320 stress-area calculation at your actual bolt diameter. */
+const gradeFactor={
+  "B7":1.00,   // ASTM A193 B7 — baseline the torque table assumes
+  "L7":1.00,   // ASTM A320 L7 — low-temp equivalent of B7, same strength class
+  "B8M":0.65,  // ASTM A193 B8M (austenitic stainless) — materially weaker than B7; verify against the exact class (solution-annealed vs strain-hardened) and diameter
+  "GR8":1.00   // SAE Grade 8 — not a standard ASME B16.5 flange bolt material; confirm suitability before use, capped at baseline
+};
 const RTJ_GASKETS=["RTJ Ring","RTJ BX"];
 const FLAT_GASKETS=["Spiral Wound","Spiral Wound + IR","Kammprofile","CNAF","PTFE"];
 const STORAGE_KEY="descon_flangeJointHistory_v1";
@@ -303,7 +316,7 @@ function renderReferenceTable(){
       </tr>`).join('')}
     </tbody>
   </table>
-  <div class="note" style="margin-top:10px;">Torque values assume a standard gasket factor (1.00, Spiral Wound). Use the calculator below to adjust for gasket type, lubrication and to save a traceable joint record. Bolt qty/size apply to RF and RTJ facings alike per ASME B16.5; gasket selection changes with facing, not the bolt pattern.</div>`;
+  <div class="note" style="margin-top:10px;">Torque values assume a standard gasket factor (1.00, Spiral Wound) and ASTM A193 B7 bolts. Use the calculator below to adjust for gasket type, bolt grade, lubrication and to save a traceable joint record. Bolt qty/size apply to RF and RTJ facings alike per ASME B16.5; gasket selection changes with facing, not the bolt pattern.</div>`;
   wrap.querySelectorAll('[data-use-cls]').forEach(b=>b.addEventListener('click', ()=>{
     useReferenceRow(b.getAttribute('data-use-cls'), b.getAttribute('data-use-size'));
   }));
@@ -365,11 +378,25 @@ function calculate(){
     return;
   }
 
+  const grade=document.getElementById('grade').value;
+  const gFactor=gradeFactor[grade]!=null?gradeFactor[grade]:1;
+
   let torque=torqueDB[data.bolt];
   if (condition==='lubricated') torque=torque*0.75;
   torque=torque*(gasketFactor[gasket]||1);
+  torque=torque*gFactor;
   torque=Math.round(torque);
   currentTorque=torque;
+
+  const gradeLabel=document.getElementById('grade').selectedOptions[0].textContent;
+  let gradeNote;
+  if (gFactor<1){
+    gradeNote=`Grade factor applied: &times;${gFactor.toFixed(2)} for ${escapeHtml(gradeLabel)} (lower proof strength than the A193 B7 baseline this table assumes).`;
+  } else if (grade==='B7' || grade==='L7'){
+    gradeNote=`Grade factor: &times;1.00 &mdash; ${escapeHtml(gradeLabel)} is the strength class this torque table is baselined to.`;
+  } else {
+    gradeNote=`Grade factor: &times;1.00 &mdash; ${escapeHtml(gradeLabel)} is not weaker than the A193 B7 baseline, so torque is capped there rather than increased. Confirm this material is approved for ASME B16.5 flange bolting before use.`;
+  }
 
   document.getElementById('output').innerHTML=`
     <h3>Torque Result</h3>
@@ -379,7 +406,7 @@ function calculate(){
       <div class="passTile"><div class="lbl">Pass 2 (60%)</div><div class="val">${Math.round(torque*0.60)} Nm</div></div>
       <div class="passTile"><div class="lbl">Pass 3 (100%)</div><div class="val">${torque} Nm</div></div>
     </div>
-    <div class="note">Recommended pattern: cross / star tightening sequence, in three passes as above. Bolt grade (${escapeHtml(document.getElementById('grade').value)}) is recorded for traceability but is not yet a multiplier in this calculation &mdash; see notice above.</div>
+    <div class="note">Recommended pattern: cross / star tightening sequence, in three passes as above. ${gradeNote} These factors are indicative, not a substitute for an ASTM A193/A320 calculation &mdash; see notice above.</div>
   `;
   generateJointID();
 }
