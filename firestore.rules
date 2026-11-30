@@ -128,5 +128,51 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if false;
     }
+
+    // --- PM Suite: contract baseline used for the EVM dashboard -----------
+    match /pmBaseline/{id} {
+      allow read: if myPerm('viewPMDashboard');
+      allow write: if myPerm('managePMBaseline');
+    }
+
+    // --- PM Suite: risk register, issue log, documents/RFIs, change -------
+    // orders, stakeholder register, meeting minutes, action tracker. Each
+    // follows the same view/add-or-edit/delete permission split as the
+    // Project Control and Manpower collections above.
+    match /risks/{id} {
+      allow read: if myPerm('viewRisks');
+      allow create, update: if myPerm('addRisk');
+      allow delete: if myPerm('deleteRisk');
+    }
+    match /issues/{id} {
+      allow read: if myPerm('viewIssues');
+      allow create, update: if myPerm('addIssue');
+      allow delete: if myPerm('deleteIssue');
+    }
+    match /pmDocuments/{id} {
+      allow read: if myPerm('viewDocuments');
+      allow create, update: if myPerm('addDocument');
+      allow delete: if myPerm('deleteDocument');
+    }
+    match /changeOrders/{id} {
+      allow read: if myPerm('viewChangeOrders');
+      allow create, update: if myPerm('addChangeOrder');
+      allow delete: if myPerm('deleteChangeOrder');
+    }
+    match /stakeholders/{id} {
+      allow read: if myPerm('viewStakeholders');
+      allow create, update: if myPerm('addStakeholder');
+      allow delete: if myPerm('deleteStakeholder');
+    }
+    match /meetingMinutes/{id} {
+      allow read: if myPerm('viewMeetings');
+      allow create, update: if myPerm('addMeeting');
+      allow delete: if myPerm('deleteMeeting');
+    }
+    match /actionItems/{id} {
+      allow read: if myPerm('viewActions');
+      allow create, update: if myPerm('addAction');
+      allow delete: if myPerm('deleteAction');
+    }
   }
 }

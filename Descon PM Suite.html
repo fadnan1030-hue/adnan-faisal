@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Descon PM Suite - AP-AMC Project Control</title>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#eef1f6; --card:#ffffff; --border:#e2e6ee; --text:#182233; --text2:#67728a;
+  --accent:#2f6fed; --accent2:#13b391; --danger:#e14b4b; --warn:#e8972e;
+  --sidebar:#141a26; --sidebar-text:#cdd4e3; --sidebar-active:#2f6fed;
+  --shadow:0 6px 18px -8px rgba(20,30,50,.18);
+}
+:root[data-theme="dark"]{
+  --bg:#0e1320; --card:#171d2c; --border:#2b3348; --text:#e7eaf2; --text2:#9aa4bd;
+  --sidebar:#0a0e17; --sidebar-text:#9aa4bd; --sidebar-active:#2f6fed;
+  --shadow:0 6px 18px -8px rgba(0,0,0,.5);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]):not([data-theme="dark"]){
+    --bg:#0e1320; --card:#171d2c; --border:#2b3348; --text:#e7eaf2; --text2:#9aa4bd;
+    --sidebar:#0a0e17; --sidebar-text:#9aa4bd; --sidebar-active:#2f6fed;
+    --shadow:0 6px 18px -8px rgba(0,0,0,.5);
+  }
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,Arial,sans-serif;font-size:14px;}
+a{color:var(--accent);text-decoration:none;}
+button{cursor:pointer;font:inherit;}
+input,select,textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 10px;}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;}
+.hidden{display:none !important;}
+
+/* ---------- App shell ---------- */
+#app{display:flex;min-height:100vh;}
+#sidebar{width:248px;flex:0 0 248px;background:var(--sidebar);color:var(--sidebar-text);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;}
+#sidebar .brand{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.08);}
+#sidebar .brand .t1{font-weight:800;font-size:16px;color:#fff;letter-spacing:.2px;}
+#sidebar .brand .t2{font-size:11.5px;color:#8a93ab;margin-top:3px;}
+#sidebar nav{flex:1;padding:10px 8px;}
+.navitem{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:var(--sidebar-text);cursor:pointer;font-size:13.5px;margin-bottom:2px;}
+.navitem:hover{background:rgba(255,255,255,.06);}
+.navitem.active{background:var(--sidebar-active);color:#fff;font-weight:600;}
+.navitem .ic{width:18px;text-align:center;font-size:14px;}
+.navgroup-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:#5c6680;padding:14px 12px 6px;}
+#sidebar .foot{padding:12px;border-top:1px solid rgba(255,255,255,.08);font-size:11.5px;color:#7a84a0;}
+#sidebar .foot a{color:#9fb4ff;}
+
+#main{flex:1;min-width:0;display:flex;flex-direction:column;}
+#topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 22px;border-bottom:1px solid var(--border);background:var(--card);position:sticky;top:0;z-index:5;}
+#topbar .pageTitle{font-size:18px;font-weight:800;}
+#topbar .pageSub{font-size:12px;color:var(--text2);margin-top:2px;}
+#topbar .right{display:flex;align-items:center;gap:12px;}
+.roleBadge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--accent);color:#fff;}
+.iconBtn{background:transparent;border:1px solid var(--border);border-radius:8px;padding:7px 10px;color:var(--text);}
+.iconBtn:hover{border-color:var(--accent);}
+#content{padding:22px;flex:1;}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:16px 18px;}
+.cardHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;}
+.cardHead h3{margin:0;font-size:15px;font-weight:800;}
+.cardHead .desc{font-size:12px;color:var(--text2);}
+
+.grid{display:grid;gap:16px;}
+.g-auto{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);}
+.kpi .lbl{font-size:11.5px;color:var(--text2);font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
+.kpi .val{font-size:24px;font-weight:800;margin-top:4px;}
+.kpi .sub{font-size:11.5px;color:var(--text2);margin-top:3px;}
+.kpi.good .val{color:var(--accent2);}
+.kpi.bad .val{color:var(--danger);}
+.kpi.warn .val{color:var(--warn);}
+
+.btn{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:9px;padding:9px 14px;font-size:13px;font-weight:600;}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff;}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+.btn.sm{padding:5px 9px;font-size:12px;border-radius:7px;}
+
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead th{text-align:left;padding:9px 10px;border-bottom:2px solid var(--border);color:var(--text2);font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;}
+tbody td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top;}
+tbody tr:hover{background:rgba(127,127,127,.06);}
+.tblWrap{overflow-x:auto;}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(127,127,127,.15);}
+.pill.open,.pill.draft,.pill.submitted,.pill.lowx{background:rgba(232,151,46,.18);color:#b3660c;}
+.pill.closed,.pill.approved,.pill.done,.pill.resolved,.pill.paid{background:rgba(19,179,145,.18);color:#0d8a6e;}
+.pill.critical,.pill.rejected,.pill.high,.pill.overdue{background:rgba(225,75,75,.18);color:#c23030;}
+.pill.inprogress,.pill.mitigating,.pill.underreview,.pill.medium{background:rgba(47,111,237,.18);color:#2f6fed;}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;}
+.toolbar input,.toolbar select{font-size:13px;padding:7px 10px;}
+.emptyNote{color:var(--text2);font-size:13px;padding:20px 4px;text-align:center;}
+
+/* ---------- Modal ---------- */
+.modalBackdrop{position:fixed;inset:0;background:rgba(10,14,22,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;}
+.modalBackdrop.open{display:flex;}
+.modalBox{background:var(--card);border-radius:14px;max-width:640px;width:100%;max-height:88vh;overflow-y:auto;padding:20px 22px;box-shadow:0 20px 50px -10px rgba(0,0,0,.4);}
+.modalBox h3{margin:0 0 14px;font-size:16px;font-weight:800;}
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:11.5px;color:var(--text2);font-weight:700;}
+.formGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;}
+.formGrid textarea{grid-column:1/-1;min-height:60px;resize:vertical;}
+.formErr{color:var(--danger);font-size:12.5px;min-height:16px;margin-top:8px;}
+.modalActions{display:flex;gap:8px;margin-top:10px;}
+
+/* ---------- Login ---------- */
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#0e1320 0%,#17203a 100%);}
+#loginScreen .box{width:380px;background:#171d2c;border:1px solid #2b3348;border-radius:16px;padding:30px 28px;color:#e7eaf2;box-shadow:0 20px 60px -10px rgba(0,0,0,.6);}
+#loginScreen h1{font-size:19px;margin:0 0 4px;font-weight:800;}
+#loginScreen .tag{font-size:12px;color:#9aa4bd;margin-bottom:22px;}
+#loginScreen input{width:100%;margin-bottom:10px;background:#0e1320;border-color:#2b3348;color:#e7eaf2;}
+#loginScreen .btn.primary{width:100%;padding:11px;font-size:13.5px;margin-top:4px;}
+#loginScreen .switchMode{font-size:12px;color:#9aa4bd;text-align:center;margin-top:14px;}
+#loginScreen .err{color:#ff8484;font-size:12.5px;min-height:16px;margin-top:6px;}
+#loginScreen .gate{font-size:12px;color:#7a84a0;text-align:center;margin-top:16px;line-height:1.5;}
+
+.toast{position:fixed;bottom:20px;right:20px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 16px;box-shadow:var(--shadow);z-index:80;font-size:13px;max-width:320px;}
+.statusDot{width:8px;height:8px;border-radius:50%;background:#aaa;display:inline-block;margin-right:6px;}
+.statusDot.on{background:var(--accent2);}
+.permCheck{display:flex;align-items:center;gap:6px;font-size:12px;}
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="box">
+    <h1>Descon PM Suite</h1>
+    <div class="tag">Project Manager Workspace - Contract 4600010919 / AP-AMC (OQ, AP Sohar)</div>
+    <input type="email" id="loginEmail" placeholder="Email" autocomplete="username">
+    <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password">
+    <button class="btn primary" id="btnLogin">Sign in</button>
+    <button class="btn" id="btnSignup" style="width:100%;margin-top:8px;background:transparent;border-color:#2b3348;color:#cdd4e3;">Create account</button>
+    <div class="err" id="loginErr"></div>
+    <div class="gate">Uses the same sign-in as the AP-AMC KPI Dashboard. New accounts start as <b>Viewer</b> until an admin raises your role.</div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <div id="sidebar">
+    <div class="brand">
+      <div class="t1">Descon PM Suite</div>
+      <div class="t2">AP-AMC &middot; Contract 4600010919</div>
+    </div>
+    <nav id="navList"></nav>
+    <div class="foot">
+      <div><span class="statusDot" id="cloudDot"></span><span id="cloudStatusText">Connecting...</span></div>
+      <div style="margin-top:6px;"><a href="Descon%20AP-AMC%20Progress%20%26%20KPIs%20monitoring.html" target="_blank">&larr; Open KPI Dashboard</a></div>
+    </div>
+  </div>
+
+  <div id="main">
+    <div id="topbar">
+      <div>
+        <div class="pageTitle" id="pageTitle">Dashboard</div>
+        <div class="pageSub" id="pageSub">Project overview</div>
+      </div>
+      <div class="right">
+        <span class="roleBadge" id="roleBadge">-</span>
+        <span id="signedInEmail" style="font-size:12.5px;color:var(--text2);"></span>
+        <button class="iconBtn" id="btnTheme" title="Toggle theme">&#9788;</button>
+        <button class="iconBtn" id="btnSignOut">Sign out</button>
+      </div>
+    </div>
+    <div id="content"></div>
+  </div>
+</div>
+
+<div class="modalBackdrop" id="formModalBackdrop">
+  <div class="modalBox">
+    <h3 id="formModalTitle">Add record</h3>
+    <div id="formModalBody"></div>
+  </div>
+</div>
+
+<div id="toastHost"></div>
+
+<script>
+/* ================= Firebase ================= */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBhIHh0eAQH08_qM_XVDtHpyxs5TDqaCaU",
+  authDomain: "adnanfais.firebaseapp.com",
+  projectId: "adnanfais",
+  storageBucket: "adnanfais.firebasestorage.app",
+  messagingSenderId: "418398562984",
+  appId: "1:418398562984:web:77ebe760d2e77a2f07309d"
+};
+firebase.initializeApp(FIREBASE_CONFIG);
+const auth = firebase.auth();
+const db = firebase.firestore();
+try{ db.enablePersistence({ synchronizeTabs:true }).catch(()=>{}); }catch(e){}
+
+const USERS_COLLECTION = 'users';
+const ROLE_PERMISSIONS_COLLECTION = 'rolePermissions';
+const AUDIT_LOG_COLLECTION = 'auditLog';
+
+let currentUser = null;        // firebase auth user
+let currentProfile = null;     // users/{email} doc data
+let rolePermCache = {};
+let activeTab = 'dashboard';
+const unsubscribers = {};      // collection -> unsubscribe fn
+const liveData = {};           // collection -> array of docs (with id)
+
+/* ================= RBAC ================= */
+const ROLES = ['SuperAdmin','Admin','Engineer','Supervisor','Viewer'];
+const PM_PERMISSION_KEYS = [
+  ['viewPMDashboard','View PM dashboard (EVM)'],
+  ['managePMBaseline','Edit contract baseline'],
+  ['viewRisks','View risk register'],['addRisk','Add/edit risks'],['deleteRisk','Delete risks'],
+  ['viewIssues','View issue log'],['addIssue','Add/edit issues'],['deleteIssue','Delete issues'],
+  ['viewDocuments','View document/RFI register'],['addDocument','Add/edit documents'],['deleteDocument','Delete documents'],
+  ['viewChangeOrders','View change order log'],['addChangeOrder','Add/edit change orders'],['deleteChangeOrder','Delete change orders'],
+  ['viewStakeholders','View stakeholder register'],['addStakeholder','Add/edit stakeholders'],['deleteStakeholder','Delete stakeholders'],
+  ['viewMeetings','View meeting minutes'],['addMeeting','Add/edit meeting minutes'],['deleteMeeting','Delete meeting minutes'],
+  ['viewActions','View action tracker'],['addAction','Add/edit actions'],['deleteAction','Delete actions']
+];
+function allPmPerms(v){ const o={}; PM_PERMISSION_KEYS.forEach(([k])=>o[k]=v); return o; }
+const DEFAULT_PM_PERMISSIONS = {
+  SuperAdmin: allPmPerms(true),
+  Admin: allPmPerms(true),
+  Engineer: Object.assign(allPmPerms(false), {
+    viewPMDashboard:true, viewRisks:true,addRisk:true, viewIssues:true,addIssue:true,
+    viewDocuments:true,addDocument:true, viewChangeOrders:true,addChangeOrder:true,
+    viewStakeholders:true,addStakeholder:true, viewMeetings:true,addMeeting:true,
+    viewActions:true,addAction:true
+  }),
+  Supervisor: Object.assign(allPmPerms(false), {
+    viewPMDashboard:true, viewRisks:true, viewIssues:true,addIssue:true,
+    viewDocuments:true, viewChangeOrders:true, viewStakeholders:true,
+    viewMeetings:true,addMeeting:true, viewActions:true,addAction:true
+  }),
+  Viewer: Object.assign(allPmPerms(false), {
+    viewPMDashboard:true, viewRisks:true, viewIssues:true, viewDocuments:true,
+    viewChangeOrders:true, viewStakeholders:true, viewMeetings:true, viewActions:true
+  })
+};
+function hasPerm(key){
+  if (!currentProfile || currentProfile.status!=='active') return false;
+  if (currentProfile.role==='SuperAdmin') return true;
+  const stored = rolePermCache[currentProfile.role];
+  const fallback = DEFAULT_PM_PERMISSIONS[currentProfile.role] || {};
+  if (stored && Object.prototype.hasOwnProperty.call(stored, key)) return !!stored[key];
+  return !!fallback[key];
+}
+function isManageUsers(){
+  if (!currentProfile || currentProfile.status!=='active') return false;
+  if (currentProfile.role==='SuperAdmin') return true;
+  const stored = rolePermCache[currentProfile.role];
+  return !!(stored && stored.manageUsers);
+}
+function normEmail(e){ return String(e||'').trim().toLowerCase(); }
+function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtDate(s){ if(!s) return ''; const d=new Date(s); if(isNaN(d.getTime())) return s; return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+function fmtMoney(n,cur){ const v=Number(n||0); return v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+(cur||'OMR'); }
+function uid(prefix){ return prefix+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function showToast(msg, isErr){
+  const host = document.getElementById('toastHost');
+  const el = document.createElement('div');
+  el.className='toast'; el.style.borderColor = isErr? 'var(--danger)':'var(--border)';
+  el.textContent = msg;
+  host.appendChild(el);
+  setTimeout(()=>el.remove(), 3800);
+}
+function logAudit(action, recordType, recordId, oldVal, newVal){
+  try{
+    db.collection(AUDIT_LOG_COLLECTION).add({
+      ts:new Date().toISOString(), userEmail: currentUser?currentUser.email:'unknown',
+      action, recordType, recordId: recordId!=null?String(recordId):'',
+      oldValue: oldVal!=null?JSON.stringify(oldVal).slice(0,4000):'',
+      newValue: newVal!=null?JSON.stringify(newVal).slice(0,4000):'',
+      userAgent:(navigator.userAgent||'').slice(0,300)
+    }).catch(()=>{});
+  }catch(e){}
+}
+
+/* ================= Auth flow ================= */
+document.getElementById('btnLogin').addEventListener('click', doLogin);
+document.getElementById('btnSignup').addEventListener('click', doSignup);
+document.getElementById('loginPassword').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+function setLoginErr(msg){ document.getElementById('loginErr').textContent = msg||''; }
+function doLogin(){
+  const email = document.getElementById('loginEmail').value.trim();
+  const pw = document.getElementById('loginPassword').value;
+  if (!email || !pw){ setLoginErr('Enter your email and password.'); return; }
+  setLoginErr('Signing in...');
+  auth.signInWithEmailAndPassword(email, pw).catch(e=> setLoginErr(humanizeAuthErr(e.code)));
+}
+function doSignup(){
+  const email = document.getElementById('loginEmail').value.trim();
+  const pw = document.getElementById('loginPassword').value;
+  if (!email || !pw || pw.length<6){ setLoginErr('Enter an email and a password of at least 6 characters.'); return; }
+  setLoginErr('Creating account...');
+  auth.createUserWithEmailAndPassword(email, pw).then(cred=>{
+    return db.collection(USERS_COLLECTION).doc(normEmail(email)).set({
+      email: normEmail(email), role:'Viewer', status:'active', uid: cred.user.uid,
+      createdAt: new Date().toISOString(), lastLoginAt: new Date().toISOString()
+    });
+  }).catch(e=> setLoginErr(humanizeAuthErr(e.code)));
+}
+function humanizeAuthErr(code){
+  switch(code){
+    case 'auth/invalid-email': return 'That email address looks invalid.';
+    case 'auth/user-not-found':
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password': return 'Incorrect email or password.';
+    case 'auth/email-already-in-use': return 'That email already has an account - sign in instead.';
+    case 'auth/weak-password': return 'Password is too weak (min 6 characters).';
+    case 'auth/too-many-requests': return 'Too many attempts - wait a bit and try again.';
+    default: return code ? ('Sign-in failed: '+code) : 'Sign-in failed.';
+  }
+}
+document.getElementById('btnSignOut').addEventListener('click', ()=> auth.signOut());
+
+auth.onAuthStateChanged(user=>{
+  currentUser = user;
+  Object.keys(unsubscribers).forEach(k=>{ try{unsubscribers[k]();}catch(e){} delete unsubscribers[k]; });
+  if (!user){
+    document.getElementById('loginScreen').classList.remove('hidden');
+    document.getElementById('app').classList.add('hidden');
+    return;
+  }
+  setLoginErr('');
+  const ref = db.collection(USERS_COLLECTION).doc(normEmail(user.email));
+  ref.get().then(snap=>{
+    if (!snap.exists){
+      return ref.set({ email:normEmail(user.email), role:'Viewer', status:'active', uid:user.uid,
+        createdAt:new Date().toISOString(), lastLoginAt:new Date().toISOString() }).then(()=>ref.get());
+    }
+    return snap;
+  }).then(snap=>{
+    currentProfile = snap.data();
+    if (currentProfile.status==='invited'){
+      ref.update({status:'active', uid:user.uid}).catch(()=>{});
+      currentProfile.status='active';
+    } else {
+      ref.update({lastLoginAt:new Date().toISOString()}).catch(()=>{});
+    }
+    return db.collection(ROLE_PERMISSIONS_COLLECTION).get();
+  }).then(snapshot=>{
+    const cache={};
+    snapshot.forEach(doc=>{ cache[doc.id]=doc.data(); });
+    rolePermCache = cache;
+    bootApp();
+  }).catch(e=>{
+    showToast('Failed to load your profile: '+e.message, true);
+  });
+});
+
+function bootApp(){
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('signedInEmail').textContent = currentUser.email;
+  document.getElementById('roleBadge').textContent = currentProfile.status==='active' ? currentProfile.role : 'Disabled';
+  document.getElementById('cloudDot').classList.add('on');
+  document.getElementById('cloudStatusText').textContent = 'Synced to cloud';
+  buildNav();
+  attachLiveListeners();
+  goTab(activeTab);
+}
+
+/* ================= Theme ================= */
+(function initTheme(){
+  const saved = localStorage.getItem('pmsuite_theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+document.getElementById('btnTheme').addEventListener('click', ()=>{
+  const cur = document.documentElement.getAttribute('data-theme') ||
+    (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark':'light');
+  const next = cur==='dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('pmsuite_theme', next);
+  if (activeTab==='dashboard') renderDashboard();
+});
+
+/* ================= Register engine (config-driven CRUD) ================= */
+const REGISTERS = {
+  risk: { collection:'risks', label:'Risk Register', singular:'Risk', idPrefix:'RSK',
+    addPerm:'addRisk', deletePerm:'deleteRisk', viewPerm:'viewRisks',
+    fields:[
+      ['title','Risk title','text'],
+      ['category','Category','select',['Schedule','Cost','HSE','Quality','Technical','Contractual','Other']],
+      ['probability','Probability','select',['Low','Medium','High']],
+      ['impact','Impact','select',['Low','Medium','High']],
+      ['owner','Owner','text'],
+      ['raisedDate','Raised date','date'],
+      ['targetCloseDate','Target close date','date'],
+      ['status','Status','select',['Open','Mitigating','Closed']],
+      ['description','Description','textarea'],
+      ['mitigation','Mitigation plan','textarea']
+    ],
+    columns:['title','category','probability','impact','owner','status','targetCloseDate']
+  },
+  issue: { collection:'issues', label:'Issue Log', singular:'Issue', idPrefix:'ISS',
+    addPerm:'addIssue', deletePerm:'deleteIssue', viewPerm:'viewIssues',
+    fields:[
+      ['title','Issue title','text'],
+      ['category','Category','select',['Technical','Resource','Client','Permit','Material','HSE','Other']],
+      ['priority','Priority','select',['Low','Medium','High','Critical']],
+      ['raisedBy','Raised by','text'],
+      ['assignedTo','Assigned to','text'],
+      ['raisedDate','Raised date','date'],
+      ['targetDate','Target date','date'],
+      ['status','Status','select',['Open','In Progress','Resolved','Closed']],
+      ['description','Description','textarea'],
+      ['resolutionNotes','Resolution notes','textarea']
+    ],
+    columns:['title','category','priority','assignedTo','status','targetDate']
+  },
+  document: { collection:'pmDocuments', label:'Document & RFI Register', singular:'Document', idPrefix:'DOC',
+    addPerm:'addDocument', deletePerm:'deleteDocument', viewPerm:'viewDocuments',
+    fields:[
+      ['docNumber','Document #','text'],
+      ['type','Type','select',['RFI','Submittal','Drawing','Method Statement','ITP','Other']],
+      ['title','Title / subject','text'],
+      ['submittedBy','Submitted by','text'],
+      ['submittedDate','Submitted date','date'],
+      ['status','Status','select',['Submitted','Under Review','Approved','Approved with Comments','Rejected','Closed']],
+      ['responseDate','Response date','date'],
+      ['description','Description','textarea'],
+      ['remarks','Remarks','textarea']
+    ],
+    columns:['docNumber','type','title','status','submittedDate','responseDate']
+  },
+  changeOrder: { collection:'changeOrders', label:'Change Order Log', singular:'Change Order', idPrefix:'CO',
+    addPerm:'addChangeOrder', deletePerm:'deleteChangeOrder', viewPerm:'viewChangeOrders',
+    fields:[
+      ['coNumber','CO #','text'],
+      ['title','Title','text'],
+      ['reason','Reason','select',['Scope Change','Client Request','Site Condition','Design Change','Other']],
+      ['costImpact','Cost impact','number'],
+      ['currency','Currency','text','OMR'],
+      ['scheduleImpactDays','Schedule impact (days)','number'],
+      ['status','Status','select',['Draft','Submitted','Under Review','Approved','Rejected']],
+      ['dateRaised','Date raised','date'],
+      ['dateApproved','Date approved','date'],
+      ['description','Description','textarea']
+    ],
+    columns:['coNumber','title','reason','costImpact','scheduleImpactDays','status']
+  },
+  stakeholder: { collection:'stakeholders', label:'Stakeholder Register', singular:'Stakeholder', idPrefix:'SH',
+    addPerm:'addStakeholder', deletePerm:'deleteStakeholder', viewPerm:'viewStakeholders',
+    fields:[
+      ['name','Name','text'],
+      ['organization','Organization','text'],
+      ['role','Role','text'],
+      ['influence','Influence','select',['Low','Medium','High']],
+      ['interest','Interest','select',['Low','Medium','High']],
+      ['contactEmail','Email','text'],
+      ['contactPhone','Phone','text'],
+      ['notes','Notes','textarea']
+    ],
+    columns:['name','organization','role','influence','interest','contactEmail']
+  },
+  meeting: { collection:'meetingMinutes', label:'Meeting Minutes', singular:'Meeting', idPrefix:'MOM',
+    addPerm:'addMeeting', deletePerm:'deleteMeeting', viewPerm:'viewMeetings',
+    fields:[
+      ['meetingDate','Meeting date','date'],
+      ['title','Title','text'],
+      ['type','Type','select',['Progress Meeting','HSE Meeting','Client Meeting','Internal','Other']],
+      ['attendees','Attendees','textarea'],
+      ['agenda','Agenda','textarea'],
+      ['minutes','Minutes / discussion','textarea'],
+      ['nextMeetingDate','Next meeting date','date']
+    ],
+    columns:['meetingDate','title','type','attendees']
+  },
+  action: { collection:'actionItems', label:'Action Tracker', singular:'Action', idPrefix:'ACT',
+    addPerm:'addAction', deletePerm:'deleteAction', viewPerm:'viewActions',
+    fields:[
+      ['title','Action','text'],
+      ['owner','Owner','text'],
+      ['priority','Priority','select',['Low','Medium','High']],
+      ['status','Status','select',['Open','In Progress','Done','Overdue']],
+      ['dueDate','Due date','date'],
+      ['linkedTo','Linked to (meeting/risk/issue ref)','text'],
+      ['description','Description','textarea']
+    ],
+    columns:['title','owner','priority','status','dueDate','linkedTo']
+  }
+};
+const ALL_COLLECTIONS = Object.values(REGISTERS).map(r=>r.collection)
+  .concat(['activities','projectCosts','projectRevenue','manpower']);
+
+function attachLiveListeners(){
+  Object.keys(REGISTERS).forEach(key=>{
+    const cfg = REGISTERS[key];
+    if (!hasPerm(cfg.viewPerm)) { liveData[cfg.collection]=[]; return; }
+    attachListener(cfg.collection);
+  });
+  if (hasPerm('viewPMDashboard')){
+    attachListener('activities');
+    attachListener('projectCosts');
+    attachListener('projectRevenue');
+    attachListener('manpower');
+    db.collection('pmBaseline').doc('main').onSnapshot(snap=>{
+      liveData.pmBaseline = snap.exists ? snap.data() : null;
+      if (activeTab==='dashboard') renderDashboard();
+    }, ()=>{ liveData.pmBaseline = null; });
+  }
+}
+function attachListener(collection){
+  if (unsubscribers[collection]) return;
+  liveData[collection] = liveData[collection] || [];
+  unsubscribers[collection] = db.collection(collection).onSnapshot(snapshot=>{
+    const arr = [];
+    snapshot.forEach(doc=> arr.push(Object.assign({id:doc.id}, doc.data())));
+    liveData[collection] = arr;
+    rerenderIfRelevant(collection);
+  }, e=>{ console.warn('listen failed for', collection, e.message); });
+}
+function rerenderIfRelevant(collection){
+  const regKey = Object.keys(REGISTERS).find(k=>REGISTERS[k].collection===collection);
+  if (regKey && activeTab===regKey) renderRegisterPage(regKey);
+  if (['activities','projectCosts','projectRevenue','manpower'].includes(collection) && activeTab==='dashboard') renderDashboard();
+}
+
+/* ---- generic form modal ---- */
+let formCtx = null; // {regKey, editId}
+function fieldInputId(regKey, fkey){ return 'f_'+regKey+'_'+fkey; }
+function openRegisterForm(regKey, editId){
+  const cfg = REGISTERS[regKey];
+  formCtx = { regKey, editId: editId||null };
+  document.getElementById('formModalTitle').textContent = (editId? 'Edit ':'Add ') + cfg.singular;
+  const existing = editId ? (liveData[cfg.collection]||[]).find(r=>r.id===editId) : null;
+  const inputs = cfg.fields.map(([fkey,flabel,ftype,extra])=>{
+    const id = fieldInputId(regKey, fkey);
+    const val = existing ? (existing[fkey]!=null?existing[fkey]:'') : (ftype==='text' && Array.isArray(extra)===false && extra!==undefined ? extra : '');
+    let input;
+    if (ftype==='select'){
+      input = `<select id="${id}">${extra.map(o=>`<option ${o===val?'selected':''}>${escapeHtml(o)}</option>`).join('')}</select>`;
+    } else if (ftype==='textarea'){
+      input = `<textarea id="${id}">${escapeHtml(val)}</textarea>`;
+    } else {
+      input = `<input type="${ftype}" id="${id}" value="${escapeHtml(val)}">`;
+    }
+    return `<div class="field"><label>${escapeHtml(flabel)}</label>${input}</div>`;
+  }).join('');
+  document.getElementById('formModalBody').innerHTML = `
+    <div class="formGrid">${inputs}</div>
+    <div class="formErr" id="regFormErr"></div>
+    <div class="modalActions">
+      <button class="btn primary" id="btnRegSave">Save</button>
+      <button class="btn" id="btnRegCancel">Cancel</button>
+    </div>`;
+  document.getElementById('btnRegSave').addEventListener('click', saveRegisterForm);
+  document.getElementById('btnRegCancel').addEventListener('click', closeFormModal);
+  document.getElementById('formModalBackdrop').classList.add('open');
+}
+function closeFormModal(){
+  document.getElementById('formModalBackdrop').classList.remove('open');
+  formCtx = null;
+}
+function saveRegisterForm(){
+  const { regKey, editId } = formCtx;
+  const cfg = REGISTERS[regKey];
+  const data = {};
+  let firstTextVal = '';
+  for (const [fkey,flabel,ftype] of cfg.fields){
+    const el = document.getElementById(fieldInputId(regKey, fkey));
+    let v = el.value;
+    if (ftype==='number') v = v===''? null : Number(v);
+    data[fkey] = v;
+    if (ftype==='text' && !firstTextVal) firstTextVal = v;
+  }
+  if (!firstTextVal){
+    document.getElementById('regFormErr').textContent = 'Please fill in the first field.';
+    return;
+  }
+  if (editId){
+    const before = (liveData[cfg.collection]||[]).find(r=>r.id===editId);
+    db.collection(cfg.collection).doc(editId).set(data, {merge:true}).then(()=>{
+      logAudit('Updated '+cfg.singular, regKey, editId, before, data);
+      showToast(cfg.singular+' updated.');
+      closeFormModal();
+    }).catch(e=>{ document.getElementById('regFormErr').textContent = e.message; });
+  } else {
+    const id = uid(cfg.idPrefix);
+    data.createdBy = currentUser.email;
+    data.createdAt = new Date().toISOString();
+    db.collection(cfg.collection).doc(id).set(data).then(()=>{
+      logAudit('Added '+cfg.singular, regKey, id, null, data);
+      showToast(cfg.singular+' added.');
+      closeFormModal();
+    }).catch(e=>{ document.getElementById('regFormErr').textContent = e.message; });
+  }
+}
+function deleteRegisterEntry(regKey, id){
+  const cfg = REGISTERS[regKey];
+  if (!confirm('Delete this '+cfg.singular.toLowerCase()+'? This cannot be undone.')) return;
+  db.collection(cfg.collection).doc(id).delete().then(()=>{
+    logAudit('Deleted '+cfg.singular, regKey, id, null, null);
+    showToast(cfg.singular+' deleted.');
+  }).catch(e=> showToast('Delete failed: '+e.message, true));
+}
+function pillClass(val){
+  return String(val||'').toLowerCase().replace(/[^a-z]/g,'');
+}
+
+const registerFilterState = {};
+function renderRegisterPage(regKey){
+  const cfg = REGISTERS[regKey];
+  const content = document.getElementById('content');
+  const canAdd = hasPerm(cfg.addPerm);
+  const canDelete = hasPerm(cfg.deletePerm);
+  const rows = liveData[cfg.collection] || [];
+  const f = registerFilterState[regKey] || (registerFilterState[regKey] = { q:'', status:'All' });
+  const statusField = cfg.fields.find(f2=>f2[0]==='status');
+  const statusOptions = statusField ? statusField[3] : null;
+
+  let filtered = rows.slice();
+  if (f.status!=='All' && statusOptions) filtered = filtered.filter(r=>r.status===f.status);
+  if (f.q){
+    const q = f.q.toLowerCase();
+    filtered = filtered.filter(r=> cfg.columns.some(c=> String(r[c]||'').toLowerCase().includes(q)));
+  }
+  filtered.sort((a,b)=> (b.createdAt||'').localeCompare(a.createdAt||''));
+
+  content.innerHTML = `
+    <div class="card">
+      <div class="cardHead">
+        <div>
+          <h3>${escapeHtml(cfg.label)}</h3>
+          <div class="desc">${filtered.length} of ${rows.length} record(s)</div>
+        </div>
+        ${canAdd? `<button class="btn primary" id="btnAddReg">+ Add ${escapeHtml(cfg.singular)}</button>` : ''}
+      </div>
+      <div class="toolbar">
+        <input type="text" id="regSearch" placeholder="Search..." value="${escapeHtml(f.q)}" style="min-width:200px;">
+        ${statusOptions? `<select id="regStatusFilter"><option ${f.status==='All'?'selected':''}>All</option>${statusOptions.map(o=>`<option ${f.status===o?'selected':''}>${escapeHtml(o)}</option>`).join('')}</select>` : ''}
+      </div>
+      <div class="tblWrap">
+        ${filtered.length? `<table><thead><tr>${cfg.columns.map(c=>`<th>${escapeHtml(colLabel(cfg,c))}</th>`).join('')}<th></th></tr></thead>
+        <tbody>${filtered.map(r=>renderRegisterRow(regKey,cfg,r,canAdd,canDelete)).join('')}</tbody></table>`
+        : `<div class="emptyNote">No records yet.${canAdd? ' Click "+ Add '+escapeHtml(cfg.singular)+'" to create the first one.':''}</div>`}
+      </div>
+    </div>`;
+  if (canAdd) document.getElementById('btnAddReg').addEventListener('click', ()=>openRegisterForm(regKey));
+  document.getElementById('regSearch').addEventListener('input', e=>{ f.q=e.target.value; renderRegisterPage(regKey); });
+  if (statusOptions) document.getElementById('regStatusFilter').addEventListener('change', e=>{ f.status=e.target.value; renderRegisterPage(regKey); });
+  content.querySelectorAll('[data-edit]').forEach(b=> b.addEventListener('click', ()=> openRegisterForm(regKey, b.getAttribute('data-edit'))));
+  content.querySelectorAll('[data-del]').forEach(b=> b.addEventListener('click', ()=> deleteRegisterEntry(regKey, b.getAttribute('data-del'))));
+}
+function colLabel(cfg,c){ const f = cfg.fields.find(x=>x[0]===c); return f? f[1] : c; }
+function renderRegisterRow(regKey, cfg, r, canAdd, canDelete){
+  const cells = cfg.columns.map(c=>{
+    const f = cfg.fields.find(x=>x[0]===c);
+    let v = r[c];
+    if (f && f[2]==='date') v = fmtDate(v);
+    if (f && f[2]==='select') return `<td><span class="pill ${pillClass(v)}">${escapeHtml(v||'-')}</span></td>`;
+    if (c==='costImpact') return `<td>${v!=null? fmtMoney(v, r.currency) : '-'}</td>`;
+    return `<td>${escapeHtml(v!=null&&v!==''?v:'-')}</td>`;
+  }).join('');
+  const actions = `<td style="white-space:nowrap;text-align:right;">
+    ${canAdd? `<button class="btn sm" data-edit="${r.id}">Edit</button>`:''}
+    ${canDelete? `<button class="btn sm danger" data-del="${r.id}" style="margin-left:4px;">Del</button>`:''}
+  </td>`;
+  return `<tr>${cells}${actions}</tr>`;
+}
+
+/* ================= Navigation ================= */
+const NAV_ITEMS = [
+  { key:'dashboard', label:'Dashboard', ic:'&#128202;', perm:'viewPMDashboard', group:'Overview' },
+  { key:'risk', label:'Risk Register', ic:'&#9888;', perm:'viewRisks', group:'Controls' },
+  { key:'issue', label:'Issue Log', ic:'&#128269;', perm:'viewIssues', group:'Controls' },
+  { key:'changeOrder', label:'Change Orders', ic:'&#128196;', perm:'viewChangeOrders', group:'Controls' },
+  { key:'document', label:'Documents & RFIs', ic:'&#128193;', perm:'viewDocuments', group:'Controls' },
+  { key:'stakeholder', label:'Stakeholders', ic:'&#129309;', perm:'viewStakeholders', group:'Communication' },
+  { key:'meeting', label:'Meeting Minutes', ic:'&#128197;', perm:'viewMeetings', group:'Communication' },
+  { key:'action', label:'Action Tracker', ic:'&#9989;', perm:'viewActions', group:'Communication' },
+  { key:'admin', label:'Role Permissions', ic:'&#9881;', perm:null, group:'Admin', adminOnly:true }
+];
+function buildNav(){
+  const nav = document.getElementById('navList');
+  let html = '';
+  let lastGroup = null;
+  NAV_ITEMS.forEach(item=>{
+    if (item.adminOnly && !isManageUsers()) return;
+    if (item.perm && !hasPerm(item.perm)) return;
+    if (item.group !== lastGroup){ html += `<div class="navgroup-label">${item.group}</div>`; lastGroup = item.group; }
+    html += `<div class="navitem" data-tab="${item.key}"><span class="ic">${item.ic}</span>${escapeHtml(item.label)}</div>`;
+  });
+  nav.innerHTML = html;
+  nav.querySelectorAll('.navitem').forEach(el=> el.addEventListener('click', ()=> goTab(el.getAttribute('data-tab'))));
+}
+function goTab(key){
+  activeTab = key;
+  document.querySelectorAll('.navitem').forEach(el=> el.classList.toggle('active', el.getAttribute('data-tab')===key));
+  const item = NAV_ITEMS.find(i=>i.key===key);
+  document.getElementById('pageTitle').textContent = item? item.label : 'Dashboard';
+  if (key==='dashboard') { document.getElementById('pageSub').textContent='Earned-value snapshot across the whole project'; renderDashboard(); }
+  else if (key==='admin') { document.getElementById('pageSub').textContent='Who can do what in the PM Suite'; renderAdminPage(); }
+  else { document.getElementById('pageSub').textContent = REGISTERS[key]? REGISTERS[key].label : ''; renderRegisterPage(key); }
+}
+
+/* ================= EVM Dashboard ================= */
+let chartSCurveEvm=null, chartCostEvm=null;
+function renderDashboard(){
+  const content = document.getElementById('content');
+  const baseline = liveData.pmBaseline;
+  const canEditBaseline = hasPerm('managePMBaseline');
+  const activities = liveData.activities || [];
+  const costs = liveData.projectCosts || [];
+  const revenue = liveData.projectRevenue || [];
+  const manpower = liveData.manpower || [];
+
+  const totalAct = activities.length;
+  const doneAct = activities.filter(r=>r.status==='Completed').length;
+  const actualPct = totalAct? (doneAct/totalAct*100) : 0;
+
+  let plannedPct = null, sv=null, cv=null, spi=null, cpi=null, ev=null, pv=null, ac=null, forecastFinish=null;
+  if (baseline && baseline.startDate && baseline.finishDate){
+    const start = new Date(baseline.startDate).getTime();
+    const finish = new Date(baseline.finishDate).getTime();
+    const now = Date.now();
+    const dur = finish-start;
+    plannedPct = dur>0 ? Math.max(0, Math.min(100, (now-start)/dur*100)) : 0;
+    const contractValue = Number(baseline.contractValue||0);
+    ev = actualPct/100*contractValue;
+    pv = plannedPct/100*contractValue;
+    ac = costs.reduce((s,c)=>s+Number(c.amount||0),0);
+    spi = pv>0 ? ev/pv : null;
+    cpi = ac>0 ? ev/ac : null;
+    sv = ev-pv;
+    cv = ev-ac;
+    if (spi && spi>0 && dur>0){
+      const plannedDays = dur/86400000;
+      const forecastDays = plannedDays/spi;
+      forecastFinish = new Date(start + forecastDays*86400000);
+    }
+  }
+  ac = ac!=null ? ac : costs.reduce((s,c)=>s+Number(c.amount||0),0);
+  const totalRevenue = revenue.reduce((s,r)=>s+Number(r.amount||0),0);
+  const activeManpower = manpower.filter(m=>m.status==='Active').length;
+
+  const openRisks = (liveData.risks||[]).filter(r=>r.status && r.status!=='Closed').length;
+  const openIssues = (liveData.issues||[]).filter(r=>r.status && !['Resolved','Closed'].includes(r.status)).length;
+  const pendingCOs = (liveData.changeOrders||[]).filter(r=>r.status && ['Draft','Submitted','Under Review'].includes(r.status)).length;
+  const openActions = (liveData.actionItems||[]).filter(r=>r.status && r.status!=='Done').length;
+
+  content.innerHTML = `
+    <div class="card" style="margin-bottom:16px;">
+      <div class="cardHead">
+        <div>
+          <h3>Contract Baseline</h3>
+          <div class="desc">Set once so the dashboard below can compute planned progress, SPI and CPI.</div>
+        </div>
+        ${canEditBaseline? `<button class="btn" id="btnEditBaseline">${baseline? 'Edit baseline':'Set baseline'}</button>` : ''}
+      </div>
+      ${baseline? `<div class="grid g-auto">
+        <div><div class="kpi"><div class="lbl">Contract value</div><div class="val" style="font-size:17px;">${fmtMoney(baseline.contractValue, baseline.currency)}</div></div></div>
+        <div><div class="kpi"><div class="lbl">Start</div><div class="val" style="font-size:17px;">${fmtDate(baseline.startDate)}</div></div></div>
+        <div><div class="kpi"><div class="lbl">Contract finish</div><div class="val" style="font-size:17px;">${fmtDate(baseline.finishDate)}</div></div></div>
+        <div><div class="kpi"><div class="lbl">Forecast finish</div><div class="val" style="font-size:17px;">${forecastFinish? fmtDate(forecastFinish.toISOString()) : '-'}</div></div></div>
+      </div>` : `<div class="emptyNote">No contract baseline set yet${canEditBaseline? ' - click "Set baseline" above.' : '.'}</div>`}
+    </div>
+
+    <div class="grid g-auto" style="margin-bottom:16px;">
+      <div class="kpi"><div class="lbl">Actual progress</div><div class="val">${actualPct.toFixed(1)}%</div><div class="sub">${doneAct} / ${totalAct} activities completed</div></div>
+      <div class="kpi"><div class="lbl">Planned progress</div><div class="val">${plannedPct!=null? plannedPct.toFixed(1)+'%':'-'}</div><div class="sub">time-elapsed basis</div></div>
+      <div class="kpi ${spi!=null? (spi>=1?'good':'bad'):''}"><div class="lbl">SPI</div><div class="val">${spi!=null? spi.toFixed(2):'-'}</div><div class="sub">schedule performance index</div></div>
+      <div class="kpi ${cpi!=null? (cpi>=1?'good':'bad'):''}"><div class="lbl">CPI</div><div class="val">${cpi!=null? cpi.toFixed(2):'-'}</div><div class="sub">cost performance index</div></div>
+      <div class="kpi ${cv!=null? (cv>=0?'good':'bad'):''}"><div class="lbl">Cost variance</div><div class="val" style="font-size:18px;">${cv!=null? fmtMoney(cv, baseline&&baseline.currency):'-'}</div><div class="sub">EV &minus; AC</div></div>
+      <div class="kpi ${sv!=null? (sv>=0?'good':'bad'):''}"><div class="lbl">Schedule variance</div><div class="val" style="font-size:18px;">${sv!=null? fmtMoney(sv, baseline&&baseline.currency):'-'}</div><div class="sub">EV &minus; PV</div></div>
+      <div class="kpi"><div class="lbl">Actual cost (AC)</div><div class="val" style="font-size:18px;">${fmtMoney(ac,'OMR')}</div><div class="sub">${costs.length} cost entries</div></div>
+      <div class="kpi"><div class="lbl">Revenue invoiced</div><div class="val" style="font-size:18px;">${fmtMoney(totalRevenue,'OMR')}</div><div class="sub">${revenue.length} entries</div></div>
+      <div class="kpi"><div class="lbl">Active manpower</div><div class="val">${activeManpower}</div><div class="sub">on site</div></div>
+      <div class="kpi ${openRisks? 'warn':''}"><div class="lbl">Open risks</div><div class="val">${openRisks}</div><div class="sub"><a href="#" data-goto="risk">View register &rarr;</a></div></div>
+      <div class="kpi ${openIssues? 'warn':''}"><div class="lbl">Open issues</div><div class="val">${openIssues}</div><div class="sub"><a href="#" data-goto="issue">View log &rarr;</a></div></div>
+      <div class="kpi ${pendingCOs? 'warn':''}"><div class="lbl">Pending change orders</div><div class="val">${pendingCOs}</div><div class="sub"><a href="#" data-goto="changeOrder">View log &rarr;</a></div></div>
+      <div class="kpi ${openActions? 'warn':''}"><div class="lbl">Open actions</div><div class="val">${openActions}</div><div class="sub"><a href="#" data-goto="action">View tracker &rarr;</a></div></div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1.3fr 1fr;">
+      <div class="card">
+        <div class="cardHead"><div><h3>Progress S-curve</h3><div class="desc">Cumulative activities, planned (by report date) vs completed</div></div></div>
+        <div style="height:280px;"><canvas id="chartSCurveEvm"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="cardHead"><div><h3>Cumulative actual cost</h3><div class="desc">Running total of logged cost entries</div></div></div>
+        <div style="height:280px;"><canvas id="chartCostEvm"></canvas></div>
+      </div>
+    </div>
+  `;
+  content.querySelectorAll('[data-goto]').forEach(a=> a.addEventListener('click', e=>{ e.preventDefault(); goTab(a.getAttribute('data-goto')); }));
+  if (canEditBaseline){
+    const btn = document.getElementById('btnEditBaseline');
+    if (btn) btn.addEventListener('click', openBaselineForm);
+  }
+  drawEvmCharts(activities, costs);
+}
+function openBaselineForm(){
+  const baseline = liveData.pmBaseline || {};
+  document.getElementById('formModalTitle').textContent = 'Contract baseline';
+  document.getElementById('formModalBody').innerHTML = `
+    <div class="formGrid">
+      <div class="field"><label>Contract value</label><input type="number" id="blValue" value="${baseline.contractValue||''}"></div>
+      <div class="field"><label>Currency</label><input type="text" id="blCurrency" value="${baseline.currency||'OMR'}"></div>
+      <div class="field"><label>Start date</label><input type="date" id="blStart" value="${baseline.startDate? baseline.startDate.slice(0,10):''}"></div>
+      <div class="field"><label>Contract finish date</label><input type="date" id="blFinish" value="${baseline.finishDate? baseline.finishDate.slice(0,10):''}"></div>
+      <div class="field" style="grid-column:1/-1;"><label>Notes</label><textarea id="blNotes">${escapeHtml(baseline.notes||'')}</textarea></div>
+    </div>
+    <div class="formErr" id="regFormErr"></div>
+    <div class="modalActions">
+      <button class="btn primary" id="btnBaselineSave">Save</button>
+      <button class="btn" id="btnRegCancel">Cancel</button>
+    </div>`;
+  document.getElementById('btnRegCancel').addEventListener('click', closeFormModal);
+  document.getElementById('btnBaselineSave').addEventListener('click', ()=>{
+    const data = {
+      contractValue: Number(document.getElementById('blValue').value||0),
+      currency: document.getElementById('blCurrency').value||'OMR',
+      startDate: document.getElementById('blStart').value,
+      finishDate: document.getElementById('blFinish').value,
+      notes: document.getElementById('blNotes').value,
+      updatedBy: currentUser.email, updatedAt: new Date().toISOString()
+    };
+    if (!data.startDate || !data.finishDate){
+      document.getElementById('regFormErr').textContent = 'Start and finish dates are required.';
+      return;
+    }
+    db.collection('pmBaseline').doc('main').set(data, {merge:true}).then(()=>{
+      logAudit('Updated contract baseline','pmBaseline','main',baseline,data);
+      showToast('Baseline saved.');
+      closeFormModal();
+    }).catch(e=>{ document.getElementById('regFormErr').textContent = e.message; });
+  });
+  document.getElementById('formModalBackdrop').classList.add('open');
+}
+function drawEvmCharts(activities, costs){
+  const cvsS = document.getElementById('chartSCurveEvm');
+  const cvsC = document.getElementById('chartCostEvm');
+  if (!cvsS || !cvsC || typeof Chart==='undefined') return;
+  const dark = (document.documentElement.getAttribute('data-theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark';
+  const textColor = dark? '#9aa4bd':'#67728a';
+  const gridColor = dark? '#2b3348':'#e2e6ee';
+
+  const dated = activities.filter(r=>r.reportDate).map(r=>({ t:new Date(r.reportDate).getTime(), done:r.status==='Completed' }))
+    .filter(r=>!isNaN(r.t)).sort((a,b)=>a.t-b.t);
+  const buckets = new Map();
+  dated.forEach(r=>{
+    const d = new Date(r.t); const key = d.toISOString().slice(0,10);
+    if (!buckets.has(key)) buckets.set(key, {planned:0,completed:0,t:r.t});
+    const b = buckets.get(key); b.planned++; if (r.done) b.completed++;
+  });
+  const keys = Array.from(buckets.keys()).sort();
+  let cp=0,cc=0; const labels=[], planned=[], completedArr=[];
+  keys.forEach(k=>{ const b=buckets.get(k); cp+=b.planned; cc+=b.completed; labels.push(new Date(b.t).toLocaleDateString('en-GB',{day:'2-digit',month:'short'})); planned.push(cp); completedArr.push(cc); });
+
+  if (chartSCurveEvm) chartSCurveEvm.destroy();
+  chartSCurveEvm = new Chart(cvsS, {
+    type:'line',
+    data:{ labels, datasets:[
+      { label:'Cumulative planned', data:planned, borderColor:'#2f6fed', backgroundColor:'rgba(47,111,237,.12)', fill:true, tension:.25, pointRadius:1 },
+      { label:'Cumulative completed', data:completedArr, borderColor:'#13b391', backgroundColor:'transparent', fill:false, tension:.25, pointRadius:1 }
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{position:'bottom', labels:{color:textColor}} },
+      scales:{ y:{beginAtZero:true, ticks:{color:textColor}, grid:{color:gridColor}}, x:{ticks:{color:textColor, maxRotation:0, autoSkip:true}, grid:{color:gridColor}} } }
+  });
+
+  const costDated = costs.filter(c=>c.date).map(c=>({t:new Date(c.date).getTime(), amt:Number(c.amount||0)})).filter(c=>!isNaN(c.t)).sort((a,b)=>a.t-b.t);
+  const cBuckets = new Map();
+  costDated.forEach(c=>{ const key=new Date(c.t).toISOString().slice(0,10); cBuckets.set(key, (cBuckets.get(key)||0)+c.amt); });
+  const cKeys = Array.from(cBuckets.keys()).sort();
+  let cum=0; const cLabels=[], cVals=[];
+  cKeys.forEach(k=>{ cum+=cBuckets.get(k); cLabels.push(new Date(k).toLocaleDateString('en-GB',{day:'2-digit',month:'short'})); cVals.push(cum); });
+
+  if (chartCostEvm) chartCostEvm.destroy();
+  chartCostEvm = new Chart(cvsC, {
+    type:'line',
+    data:{ labels:cLabels, datasets:[{ label:'Cumulative actual cost', data:cVals, borderColor:'#e8972e', backgroundColor:'rgba(232,151,46,.12)', fill:true, tension:.25, pointRadius:1 }] },
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{position:'bottom', labels:{color:textColor}} },
+      scales:{ y:{beginAtZero:true, ticks:{color:textColor}, grid:{color:gridColor}}, x:{ticks:{color:textColor, maxRotation:0, autoSkip:true}, grid:{color:gridColor}} } }
+  });
+}
+
+/* ================= Admin: role permissions for PM modules ================= */
+function renderAdminPage(){
+  const content = document.getElementById('content');
+  content.innerHTML = `
+    <div class="card">
+      <div class="cardHead">
+        <div><h3>PM Suite role permissions</h3><div class="desc">These control access to the modules in this PM Suite only. User accounts and roles are still managed from the main KPI Dashboard's Admin Panel.</div></div>
+      </div>
+      <div class="tblWrap"><table>
+        <thead><tr><th>Permission</th>${ROLES.map(r=>`<th style="text-align:center;">${r}</th>`).join('')}</tr></thead>
+        <tbody>${PM_PERMISSION_KEYS.map(([key,label])=>`<tr><td>${escapeHtml(label)}</td>${ROLES.map(role=>{
+          const stored = rolePermCache[role];
+          const checked = stored && Object.prototype.hasOwnProperty.call(stored,key) ? !!stored[key] : !!(DEFAULT_PM_PERMISSIONS[role]||{})[key];
+          const disabled = role==='SuperAdmin' ? 'disabled checked' : '';
+          return `<td style="text-align:center;"><input type="checkbox" data-role="${role}" data-key="${key}" ${checked?'checked':''} ${disabled}></td>`;
+        }).join('')}</tr>`).join('')}</tbody>
+      </table></div>
+      <div class="modalActions" style="margin-top:14px;">
+        <button class="btn primary" id="btnSavePerms">Save permissions</button>
+      </div>
+      <div class="formErr" id="permSaveErr"></div>
+    </div>`;
+  document.getElementById('btnSavePerms').addEventListener('click', savePmPermissions);
+}
+function savePmPermissions(){
+  const updates = {};
+  document.querySelectorAll('#content input[type=checkbox][data-role]').forEach(cb=>{
+    const role = cb.getAttribute('data-role');
+    if (role==='SuperAdmin') return;
+    const key = cb.getAttribute('data-key');
+    if (!updates[role]) updates[role] = {};
+    updates[role][key] = cb.checked;
+  });
+  const writes = Object.keys(updates).map(role=> db.collection(ROLE_PERMISSIONS_COLLECTION).doc(role).set(updates[role], {merge:true}));
+  Promise.all(writes).then(()=>{
+    Object.keys(updates).forEach(role=>{ rolePermCache[role] = Object.assign({}, rolePermCache[role]||{}, updates[role]); });
+    showToast('Permissions saved.');
+    buildNav();
+  }).catch(e=>{ document.getElementById('permSaveErr').textContent = e.message; });
+}
+</script>
+</body>
+</html>
