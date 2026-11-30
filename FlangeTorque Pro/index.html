@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0f1720">
+<meta name="description" content="Offline flange bolting and torque reference for field technicians (ASME B16.5).">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>FlangeTorque Pro</title>
+<style>
+:root{
+  --bg:#0f1720; --card:#1b2838; --border:#2c3e50; --text:#eef3f8; --text2:#93a3b8;
+  --accent:#f39c12; --accent-dark:#c87f0a; --success:#27ae60; --danger:#e74c3c;
+  --shadow:0 10px 28px -10px rgba(0,0,0,.65);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,Arial,sans-serif;}
+body{font-size:16px;}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px;}
+
+.topbar{text-align:center;margin-bottom:14px;}
+.topbar h1{margin:0;font-size:26px;font-weight:800;letter-spacing:.02em;}
+.topbar .sub{font-size:13px;color:var(--text2);margin-top:4px;}
+
+.notice{background:rgba(243,156,18,.12);border:1px solid rgba(243,156,18,.45);color:#f6b94d;border-radius:10px;padding:12px 14px;font-size:13px;margin-bottom:16px;line-height:1.5;}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:18px;margin-bottom:16px;}
+.cardTitle{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin-bottom:12px;}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media (max-width:480px){ .grid2{grid-template-columns:1fr;} }
+
+.field label{display:block;font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em;}
+select{
+  width:100%;min-height:52px;padding:12px 14px;font-size:18px;font-weight:600;
+  background:var(--bg);color:var(--text);border:2px solid var(--border);border-radius:10px;
+  appearance:none;-webkit-appearance:none;
+  background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="9"><path d="M1 1l6 6 6-6" stroke="%2393a3b8" stroke-width="2" fill="none"/></svg>');
+  background-repeat:no-repeat; background-position:right 14px center;
+}
+select:focus{outline:none;border-color:var(--accent);}
+
+.toggleRow{display:flex;gap:10px;margin-top:4px;}
+.toggleBtn{
+  flex:1;min-height:52px;border:2px solid var(--border);background:var(--bg);color:var(--text2);
+  border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;
+}
+.toggleBtn.active{border-color:var(--accent);color:var(--accent);background:rgba(243,156,18,.1);}
+
+.statGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+@media (max-width:480px){ .statGrid{grid-template-columns:1fr 1fr;} }
+.stat{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px 12px;text-align:center;}
+.stat .lbl{font-size:11.5px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;}
+.stat .val{font-size:24px;font-weight:800;margin-top:6px;color:var(--accent);}
+.stat .val.na{color:var(--text2);font-size:16px;}
+.stat .sub{font-size:11px;color:var(--text2);margin-top:3px;}
+
+.passGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;}
+.passTile{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;}
+.passTile .lbl{font-size:10.5px;color:var(--text2);font-weight:700;text-transform:uppercase;}
+.passTile .val{font-size:16px;font-weight:800;margin-top:4px;color:var(--success);}
+.passTile .val.na{color:var(--text2);font-size:13px;}
+
+.torqueNote{font-size:12.5px;color:var(--text2);margin-top:12px;line-height:1.5;}
+.torqueNote b{color:#f6b94d;}
+
+.diagramWrap{display:flex;justify-content:center;padding:6px 0 2px;}
+.diagramCaption{text-align:center;font-size:12.5px;color:var(--text2);margin-top:8px;line-height:1.5;}
+
+.installBtn{
+  display:block;width:100%;min-height:52px;margin-top:4px;border:none;border-radius:10px;
+  background:var(--accent);color:#1a1200;font-size:16px;font-weight:800;cursor:pointer;
+}
+.installBtn:disabled{display:none;}
+.iosHint{font-size:12px;color:var(--text2);text-align:center;margin-top:10px;display:none;}
+.iosHint.show{display:block;}
+
+.footerNote{font-size:11.5px;color:var(--text2);line-height:1.6;border-top:1px solid var(--border);padding-top:14px;margin-top:4px;}
+.footerNote a{color:var(--accent);}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="topbar">
+    <h1>FlangeTorque&nbsp;Pro</h1>
+    <div class="sub">Offline bolting &amp; torque reference &middot; ASME B16.5</div>
+  </div>
+
+  <div class="notice">&#9888; Reference tool only. Bolt count/diameter are drawn from a published ASME B16.5-pattern chart, not the official standard itself &mdash; and torque is shown only for diameters this app has a trusted source for. Always confirm against your approved bolting procedure before use in the field. See data sources below.</div>
+
+  <div class="card">
+    <div class="cardTitle">Flange Lookup</div>
+    <div class="grid2">
+      <div class="field">
+        <label for="selClass">Pressure Class</label>
+        <select id="selClass"></select>
+      </div>
+      <div class="field">
+        <label for="selSize">Flange Size (NPS)</label>
+        <select id="selSize"></select>
+      </div>
+      <div class="field">
+        <label for="selGrade">Bolt Grade</label>
+        <select id="selGrade"></select>
+      </div>
+      <div class="field">
+        <label>Condition</label>
+        <div class="toggleRow">
+          <button type="button" class="toggleBtn active" id="btnDry">Dry</button>
+          <button type="button" class="toggleBtn" id="btnLube">Lubricated</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="cardTitle">Bolting Data</div>
+    <div class="statGrid">
+      <div class="stat"><div class="lbl">Bolt Qty</div><div class="val" id="outQty">&mdash;</div></div>
+      <div class="stat"><div class="lbl">Bolt Diameter</div><div class="val" id="outDia">&mdash;</div></div>
+      <div class="stat"><div class="lbl">Wrench Size (A/F)</div><div class="val" id="outWrench">&mdash;</div><div class="sub">Heavy hex nut, per ASME B18.2.2</div></div>
+      <div class="stat"><div class="lbl">Target Torque</div><div class="val" id="outTorque">&mdash;</div><div class="sub" id="outTorqueSub"></div></div>
+    </div>
+
+    <div class="passGrid">
+      <div class="passTile"><div class="lbl">Pass 1 (30%)</div><div class="val" id="pass1">&mdash;</div></div>
+      <div class="passTile"><div class="lbl">Pass 2 (60%)</div><div class="val" id="pass2">&mdash;</div></div>
+      <div class="passTile"><div class="lbl">Pass 3 (100%)</div><div class="val" id="pass3">&mdash;</div></div>
+    </div>
+
+    <div class="torqueNote" id="torqueNote"></div>
+  </div>
+
+  <div class="card">
+    <div class="cardTitle">Tightening Sequence</div>
+    <div class="diagramWrap" id="diagramWrap"></div>
+    <div class="diagramCaption" id="diagramCaption"></div>
+  </div>
+
+  <div class="card" id="installCard" style="display:none;">
+    <button class="installBtn" id="btnInstall" disabled>Install FlangeTorque Pro</button>
+    <div class="iosHint" id="iosHint">On iPhone/iPad: tap Share, then "Add to Home Screen" &mdash; Safari doesn't support one-tap install.</div>
+  </div>
+
+  <div class="footerNote">
+    <b>Data sources &amp; limits:</b> Bolt count/diameter per class &amp; NPS size follow the ASME/ANSI B16.5 bolting pattern as published by a third-party engineering reference (EngineeringToolBox), not a verified copy of the standard itself. Wrench size (A/F) is computed from the standard heavy hex nut formula (1.5&times;D + 1/8", ASME B18.2.2), assuming a standard heavy hex nut is installed. Target torque is shown only for stud diameters 5/8"&ndash;1-5/8" (the range this app has a trusted baseline for, assuming ASTM A193 B7 at the stated condition); other diameters are intentionally left blank rather than guessed. Bolt grade factor is an indicative strength ratio relative to B7, not a substitute for an ASTM A193/A320 stress-area calculation. Always verify against your approved bolting procedure and the current ASME B16.5 edition before field use. Works fully offline once loaded &mdash; no data leaves this device.
+  </div>
+
+</div>
+
+<script>
+/* ================= Bolting data (ASME B16.5 pattern, class -> NPS size -> {n: bolt qty, d: bolt/stud diameter}) =================
+   Source: published third-party ASME/ANSI B16.5 bolting chart (EngineeringToolBox), not a verified transcription
+   of the official standard. Cross-check before relying on it for field work. */
+const BOLT_DATA = {
+  150:  { "1/2":{n:4,d:"1/2"}, "3/4":{n:4,d:"1/2"}, "1":{n:4,d:"1/2"}, "1-1/4":{n:4,d:"1/2"}, "1-1/2":{n:4,d:"1/2"},
+          "2":{n:4,d:"5/8"}, "2-1/2":{n:4,d:"5/8"}, "3":{n:4,d:"5/8"}, "3-1/2":{n:8,d:"5/8"}, "4":{n:8,d:"5/8"},
+          "5":{n:8,d:"3/4"}, "6":{n:8,d:"3/4"}, "8":{n:8,d:"3/4"}, "10":{n:12,d:"7/8"}, "12":{n:12,d:"7/8"},
+          "14":{n:12,d:"1"}, "16":{n:16,d:"1"}, "18":{n:16,d:"1-1/8"}, "20":{n:20,d:"1-1/8"}, "24":{n:20,d:"1-1/4"} },
+  300:  { "1/2":{n:4,d:"1/2"}, "3/4":{n:4,d:"5/8"}, "1":{n:4,d:"5/8"}, "1-1/4":{n:4,d:"5/8"}, "1-1/2":{n:4,d:"3/4"},
+          "2":{n:8,d:"5/8"}, "2-1/2":{n:8,d:"3/4"}, "3":{n:8,d:"3/4"}, "3-1/2":{n:8,d:"3/4"}, "4":{n:8,d:"3/4"},
+          "5":{n:8,d:"3/4"}, "6":{n:12,d:"3/4"}, "8":{n:12,d:"7/8"}, "10":{n:16,d:"1"}, "12":{n:16,d:"1-1/8"},
+          "14":{n:20,d:"1-1/8"}, "16":{n:20,d:"1-1/4"}, "18":{n:24,d:"1-1/4"}, "20":{n:24,d:"1-1/4"}, "24":{n:24,d:"1-1/2"} },
+  600:  { "1/2":{n:4,d:"1/2"}, "3/4":{n:4,d:"5/8"}, "1":{n:4,d:"5/8"}, "1-1/4":{n:4,d:"5/8"}, "1-1/2":{n:4,d:"3/4"},
+          "2":{n:8,d:"5/8"}, "2-1/2":{n:8,d:"3/4"}, "3":{n:8,d:"3/4"}, "3-1/2":{n:8,d:"7/8"}, "4":{n:8,d:"7/8"},
+          "5":{n:8,d:"1"}, "6":{n:12,d:"1"}, "8":{n:12,d:"1-1/8"}, "10":{n:16,d:"1-1/4"}, "12":{n:20,d:"1-1/4"},
+          "14":{n:20,d:"1-3/8"}, "16":{n:20,d:"1-1/2"}, "18":{n:20,d:"1-5/8"}, "20":{n:24,d:"1-5/8"}, "24":{n:24,d:"1-7/8"} },
+  900:  { "1/2":{n:4,d:"3/4"}, "3/4":{n:4,d:"3/4"}, "1":{n:4,d:"7/8"}, "1-1/4":{n:4,d:"7/8"}, "1-1/2":{n:4,d:"1"},
+          "2":{n:8,d:"7/8"}, "2-1/2":{n:8,d:"1"}, "3":{n:8,d:"7/8"}, "4":{n:8,d:"1-1/8"}, "5":{n:8,d:"1-1/4"},
+          "6":{n:12,d:"1-1/8"}, "8":{n:12,d:"1-3/8"}, "10":{n:16,d:"1-3/8"}, "12":{n:20,d:"1-3/8"}, "14":{n:20,d:"1-1/2"},
+          "16":{n:20,d:"1-5/8"}, "18":{n:20,d:"1-7/8"}, "20":{n:20,d:"2"}, "24":{n:20,d:"2-1/2"} },
+  1500: { "1/2":{n:4,d:"3/4"}, "3/4":{n:4,d:"3/4"}, "1":{n:4,d:"7/8"}, "1-1/4":{n:4,d:"7/8"}, "1-1/2":{n:4,d:"1"},
+          "2":{n:8,d:"7/8"}, "2-1/2":{n:8,d:"1"}, "3":{n:8,d:"1-1/8"}, "4":{n:8,d:"1-1/4"}, "5":{n:8,d:"1-1/2"},
+          "6":{n:12,d:"1-3/8"}, "8":{n:12,d:"1-5/8"}, "10":{n:12,d:"1-7/8"}, "12":{n:16,d:"2"}, "14":{n:16,d:"2-1/4"},
+          "16":{n:16,d:"2-1/2"}, "18":{n:16,d:"2-3/4"}, "20":{n:16,d:"3"}, "24":{n:16,d:"3-1/2"} },
+  2500: { "1/2":{n:4,d:"3/4"}, "3/4":{n:4,d:"3/4"}, "1":{n:4,d:"7/8"}, "1-1/4":{n:4,d:"1"}, "1-1/2":{n:4,d:"1-1/8"},
+          "2":{n:8,d:"1"}, "2-1/2":{n:8,d:"1-1/8"}, "3":{n:8,d:"1-1/4"}, "4":{n:8,d:"1-1/2"}, "5":{n:8,d:"1-3/4"},
+          "6":{n:8,d:"2"}, "8":{n:12,d:"2"}, "10":{n:12,d:"2-1/2"}, "12":{n:12,d:"2-3/4"} }
+};
+
+/* Target torque (Nm, dry, ASTM A193 B7 baseline) - the same trusted reference range used in the
+   Descon Flange Joint & Torque Management tool. Deliberately NOT extended to other diameters
+   by extrapolation; those are left unpopulated until a verified source is available. */
+const TORQUE_NM = { "5/8":150, "3/4":265, "7/8":420, "1":630, "1-1/8":860, "1-1/4":1180, "1-3/8":1550, "1-1/2":1980, "1-5/8":2480 };
+const NM_TO_FTLB = 0.737562;
+
+/* Bolt grade torque factor, relative to ASTM A193 B7 (see footer note / calculator disclaimer). */
+const GRADE_FACTOR = { B7:1.00, L7:1.00, B16:1.00, B8M:0.65, GR8:1.00 };
+const GRADE_LABELS = {
+  B7:"ASTM A193 B7", L7:"ASTM A320 L7 (low-temp)", B16:"ASTM A193 B16 (high-temp)",
+  B8M:"ASTM A193 B8M (stainless)", GR8:"SAE Grade 8"
+};
+
+/* ================= Fraction helpers ================= */
+function parseFrac(s){
+  s = String(s).trim();
+  if (s.includes('-')){
+    const [whole, frac] = s.split('-');
+    const [n,d] = frac.split('/').map(Number);
+    return Number(whole) + n/d;
+  }
+  if (s.includes('/')){
+    const [n,d] = s.split('/').map(Number);
+    return n/d;
+  }
+  return Number(s);
+}
+function gcd(a,b){ return b ? gcd(b, a % b) : a; }
+function toFracString(decimal, denom){
+  denom = denom || 16;
+  const whole = Math.floor(decimal + 1e-9);
+  let num = Math.round((decimal - whole) * denom);
+  let den = denom;
+  if (num === den) return String(whole + 1);
+  if (num === 0) return String(whole);
+  const g = gcd(num, den);
+  num /= g; den /= g;
+  return whole > 0 ? `${whole}-${num}/${den}` : `${num}/${den}`;
+}
+
+/* ================= Populate selects ================= */
+const CLASSES = Object.keys(BOLT_DATA).map(Number).sort((a,b)=>a-b);
+function populateClassSelect(){
+  const sel = document.getElementById('selClass');
+  CLASSES.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.text=c+'#'; sel.add(o); });
+}
+function populateSizeSelect(){
+  const cls = document.getElementById('selClass').value;
+  const sel = document.getElementById('selSize');
+  const prev = sel.value;
+  sel.innerHTML = '';
+  const sizes = Object.keys(BOLT_DATA[cls]).sort((a,b)=>parseFrac(a)-parseFrac(b));
+  sizes.forEach(sz=>{ const o=document.createElement('option'); o.value=sz; o.text=sz+'"'; sel.add(o); });
+  if (sizes.includes(prev)) sel.value = prev;
+}
+function populateGradeSelect(){
+  const sel = document.getElementById('selGrade');
+  Object.keys(GRADE_LABELS).forEach(g=>{ const o=document.createElement('option'); o.value=g; o.text=GRADE_LABELS[g]; sel.add(o); });
+}
+
+/* ================= Condition toggle ================= */
+let condition = 'dry';
+document.getElementById('btnDry').addEventListener('click', ()=>{ condition='dry'; syncToggle(); calculate(); });
+document.getElementById('btnLube').addEventListener('click', ()=>{ condition='lubricated'; syncToggle(); calculate(); });
+function syncToggle(){
+  document.getElementById('btnDry').classList.toggle('active', condition==='dry');
+  document.getElementById('btnLube').classList.toggle('active', condition==='lubricated');
+}
+
+/* ================= Calculation ================= */
+function calculate(){
+  const cls = document.getElementById('selClass').value;
+  const size = document.getElementById('selSize').value;
+  const grade = document.getElementById('selGrade').value;
+  const entry = BOLT_DATA[cls] && BOLT_DATA[cls][size];
+  if (!entry) return;
+
+  document.getElementById('outQty').textContent = entry.n;
+  document.getElementById('outDia').textContent = entry.d + '"';
+
+  const af = parseFrac(entry.d) * 1.5 + 0.125;
+  document.getElementById('outWrench').textContent = toFracString(af) + '"';
+
+  const baseNm = TORQUE_NM[entry.d];
+  const torqueOut = document.getElementById('outTorque');
+  const torqueSub = document.getElementById('outTorqueSub');
+  const note = document.getElementById('torqueNote');
+  const gFactor = GRADE_FACTOR[grade];
+
+  if (baseNm == null){
+    torqueOut.textContent = 'N/A';
+    torqueOut.classList.add('na');
+    torqueSub.textContent = 'Not in trusted range';
+    ['pass1','pass2','pass3'].forEach(id=>{
+      const el=document.getElementById(id); el.textContent='—'; el.classList.add('na');
+    });
+    note.innerHTML = `No trusted torque reference for ${entry.d}" studs in this app yet. Confirm the target torque with your approved bolting procedure or torque wrench chart before use.`;
+  } else {
+    let nm = baseNm;
+    if (condition==='lubricated') nm *= 0.75;
+    nm *= gFactor;
+    nm = Math.round(nm);
+    const ftlb = Math.round(nm * NM_TO_FTLB);
+    torqueOut.textContent = nm + ' Nm';
+    torqueOut.classList.remove('na');
+    torqueSub.textContent = ftlb + ' ft-lb';
+    [['pass1',0.30],['pass2',0.60],['pass3',1.00]].forEach(([id,frac])=>{
+      const el=document.getElementById(id); el.classList.remove('na');
+      el.textContent = Math.round(nm*frac) + ' Nm';
+    });
+    note.innerHTML = gFactor < 1
+      ? `Grade factor applied: &times;${gFactor.toFixed(2)} for ${GRADE_LABELS[grade]} (lower proof strength than the A193 B7 baseline this torque is calculated from).`
+      : `Grade factor: &times;${gFactor.toFixed(2)} &mdash; ${GRADE_LABELS[grade]} is at or above the A193 B7 baseline this torque is calculated from, so it is capped there rather than increased.`;
+  }
+
+  renderStarPattern(entry.n);
+}
+
+/* ================= Star / cross tightening pattern diagram ================= */
+function starPatternPositions(n){
+  const half = n / 2;
+  const posToPass = new Array(n);
+  for (let i=0;i<n;i++){
+    const pos = (i % 2 === 0) ? (i/2) : (half + (i-1)/2);
+    posToPass[pos] = i + 1;
+  }
+  return posToPass;
+}
+function renderStarPattern(n){
+  const size = 300, cx = size/2, cy = size/2, rOuter = 125, rBolt = 98, rDot = 20;
+  const posToPass = starPatternPositions(n);
+  let circles = '';
+  for (let i=0;i<n;i++){
+    const angle = -90 + i * (360/n);
+    const rad = angle * Math.PI / 180;
+    const x = cx + rBolt * Math.cos(rad);
+    const y = cy + rBolt * Math.sin(rad);
+    circles += `
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rDot}" fill="#0f1720" stroke="#f39c12" stroke-width="3"/>
+      <text x="${x.toFixed(1)}" y="${(y+6).toFixed(1)}" text-anchor="middle" font-size="18" font-weight="800" fill="#eef3f8">${posToPass[i]}</text>
+    `;
+  }
+  const svg = `
+    <svg viewBox="0 0 ${size} ${size}" width="260" height="260" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="none" stroke="#2c3e50" stroke-width="3"/>
+      <circle cx="${cx}" cy="${cy}" r="${rBolt-rDot-6}" fill="none" stroke="#2c3e50" stroke-width="2" stroke-dasharray="4 5"/>
+      ${circles}
+    </svg>`;
+  document.getElementById('diagramWrap').innerHTML = svg;
+  document.getElementById('diagramCaption').textContent =
+    `${n}-bolt cross/star pattern — tighten in the numbered order shown (1 through ${n}), in three passes (30% / 60% / 100%). Numbers are the tightening order, not physical bolt position — start at any bolt and follow the sequence around.`;
+}
+
+/* ================= Wire up ================= */
+document.getElementById('selClass').addEventListener('change', ()=>{ populateSizeSelect(); calculate(); });
+document.getElementById('selSize').addEventListener('change', calculate);
+document.getElementById('selGrade').addEventListener('change', calculate);
+
+populateClassSelect();
+populateSizeSelect();
+populateGradeSelect();
+calculate();
+
+/* ================= PWA install prompt ================= */
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  document.getElementById('installCard').style.display = 'block';
+  const btn = document.getElementById('btnInstall');
+  btn.disabled = false;
+  btn.addEventListener('click', async ()=>{
+    btn.disabled = true;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    document.getElementById('installCard').style.display = 'none';
+  }, { once:true });
+});
+(function iosInstallHint(){
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (isIOS && !isStandalone){
+    document.getElementById('installCard').style.display = 'block';
+    document.getElementById('btnInstall').style.display = 'none';
+    document.getElementById('iosHint').classList.add('show');
+  }
+})();
+
+/* ================= Service worker (offline caching) =================
+   Registered directly (not on window.load) - this script runs at the end of
+   <body>, so the load event may already have fired by the time it executes. */
+if ('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(err=>console.warn('Service worker registration failed:', err));
+}
+</script>
+</body>
+</html>
