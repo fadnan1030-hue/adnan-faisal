@@ -120,8 +120,28 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   body.tab-kpi .slide-progress{display:none;}
   .slide-admin{display:none;}
   body.tab-admin .slide-admin{display:block;}
-  body.tab-admin .slide-progress, body.tab-admin .slide-kpi{display:none;}
+  body.tab-admin .slide-progress, body.tab-admin .slide-kpi, body.tab-admin .slide-projectcontrol, body.tab-admin .slide-manpower{display:none;}
   body.tab-admin #dashboardBody, body.tab-admin #emptyState{display:none !important;}
+  .slide-projectcontrol{display:none;}
+  body.tab-projectcontrol .slide-projectcontrol{display:block;}
+  body.tab-projectcontrol .slide-progress, body.tab-projectcontrol .slide-kpi, body.tab-projectcontrol .slide-admin, body.tab-projectcontrol .slide-manpower{display:none;}
+  body.tab-projectcontrol #dashboardBody, body.tab-projectcontrol #emptyState{display:none !important;}
+  .slide-manpower{display:none;}
+  body.tab-manpower .slide-manpower{display:block;}
+  body.tab-manpower .slide-progress, body.tab-manpower .slide-kpi, body.tab-manpower .slide-admin, body.tab-manpower .slide-projectcontrol{display:none;}
+  body.tab-manpower #dashboardBody, body.tab-manpower #emptyState{display:none !important;}
+  .pc-table th,.pc-table td{white-space:nowrap;}
+  .pc-table td.pc-wrap{white-space:normal;max-width:260px;}
+  .badge-pr-draft{background:#eceff3;color:#4a5568;}
+  .badge-pr-submitted{background:#fdf1d4;color:#8a6300;}
+  .badge-pr-approved{background:#e2f6e9;color:#137a3d;}
+  .badge-pr-rejected{background:#fbe4e4;color:#a12f28;}
+  .badge-pr-poraised{background:#e2f0fb;color:#0c3962;}
+  .badge-pr-closed{background:#eceff3;color:#4a5568;}
+  .badge-rev-invoiced{background:#e2f0fb;color:#0c3962;}
+  .badge-rev-paid{background:#e2f6e9;color:#137a3d;}
+  .badge-rev-pending{background:#fdf1d4;color:#8a6300;}
+  .badge-rev-overdue{background:#fbe4e4;color:#a12f28;}
   .slide-entry .section-title, .review-entry .section-title{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px;}
   .accordion-caret{font-size:12px;color:var(--text2);}
   .accordion-body{display:none;}
@@ -189,15 +209,25 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   .filters-note{font-size:11.5px;color:var(--text2);width:100%;}
   .filter-combo{position:relative;}
   .filter-combo-inputwrap{position:relative;display:block;}
-  .filter-combo-input{width:100%;cursor:text;padding-right:26px;box-sizing:border-box;display:block;}
-  .filter-combo-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text2);cursor:pointer;font-size:14px;line-height:1;padding:2px 4px;display:none;}
+  .filter-combo-input{width:100%;cursor:text;padding-right:26px;padding-left:14px;box-sizing:border-box;display:block;border-radius:999px !important;}
+  .filter-combo-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text2);cursor:pointer;font-size:14px;line-height:1;padding:2px 4px;display:none;}
   .filter-combo.has-value .filter-combo-clear{display:block;}
-  .filter-combo-list{position:absolute;top:calc(100% + 4px);left:0;right:0;min-width:200px;max-height:240px;overflow-y:auto;background:var(--card-solid,var(--card));border:1px solid var(--border);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:50;display:none;}
-  .filter-combo-option{padding:7px 10px;font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .filter-combo-badge{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;padding:0 3px;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#fff;z-index:5;box-shadow:0 0 0 2px var(--card-solid,var(--card));}
+  .filter-combo.has-value .filter-combo-badge{display:flex;}
+  .filter-combo-list{position:absolute;top:calc(100% + 4px);left:0;right:0;min-width:200px;max-height:240px;overflow-y:auto;background:var(--card-solid,var(--card));border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:200;display:none;padding:4px;}
+  .filter-combo-backdrop{position:fixed;inset:0;background:rgba(15,20,30,.35);z-index:150;display:none;}
+  .filter-combo-backdrop.open{display:block;}
+  .filter-combo-option{padding:7px 10px;font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:8px;border-radius:8px;}
+  .filter-combo-option-dot{width:8px;height:8px;border-radius:50%;flex:none;}
   .filter-combo-option:hover, .filter-combo-option.highlighted{background:var(--bg);}
   .filter-combo-option.selected{color:var(--blue);font-weight:700;}
   .filter-combo-empty{padding:8px 10px;font-size:12.5px;color:var(--text2);}
   .filter-combo-msg{position:absolute;top:calc(100% + 2px);left:0;right:0;font-size:11px;color:var(--red);background:var(--card-solid,var(--card));z-index:40;pointer-events:none;}
+  .active-filter-chips{display:none;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px;}
+  .active-filter-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 7px 5px 12px;border-radius:999px;font-size:12px;font-weight:600;color:#fff;}
+  .active-filter-chip button{background:rgba(255,255,255,.3);border:none;color:#fff;border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:11px;line-height:1;padding:0;}
+  .active-filter-chip button:hover{background:rgba(255,255,255,.5);}
+  .filters-discard-link{font-size:12.5px;color:var(--text2);cursor:pointer;text-decoration:underline;}
   .filter-combo-msg:empty{display:none;}
   .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px;}
   .kpi-card{position:relative;overflow:hidden;padding-left:20px;}
@@ -258,6 +288,17 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   .badge-abc-b{background:#fdf1d4;color:#8a6300;}
   .badge-abc-c{background:#e2f0fb;color:#0c3962;}
   .badge-abc-d{background:#eceff3;color:#4a5568;}
+  .badge-ll-safety{background:#fbe4e4;color:#a12f28;}
+  .badge-ll-quality{background:#e2f0fb;color:#0c3962;}
+  .badge-ll-schedule{background:#fdf1d4;color:#8a6300;}
+  .badge-ll-technical{background:#eee3fb;color:#5c37a1;}
+  .badge-ll-other{background:#eceff3;color:#4a5568;}
+  .lesson-card{border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--card);}
+  .lesson-card .lesson-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;}
+  .lesson-card .lesson-title{font-weight:700;font-size:13.5px;}
+  .lesson-card .lesson-meta{font-size:11px;color:var(--text2);margin-bottom:6px;}
+  .lesson-card .lesson-label{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.03em;margin-top:6px;}
+  .lesson-card .lesson-text{font-size:12.5px;white-space:pre-wrap;}
   .day-chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:12px;margin:0 6px 6px 0;}
   .day-chip button{border:none;background:none;padding:0;cursor:pointer;color:var(--text2);font-size:14px;line-height:1;}
   .day-chip button:hover{color:var(--red);}
@@ -321,6 +362,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     <button class="subtle" id="btnExportSnapshot" style="border:1px solid rgba(255,255,255,.25);">Export shareable report</button>
     <button class="subtle" id="btnExportExcel" style="border:1px solid rgba(255,255,255,.25);">Export to Excel</button>
     <button class="subtle" id="btnDataEntry" style="border:1px solid rgba(255,255,255,.25);">&#9776; Data entry</button>
+    <a class="subtle" href="Descon%20PM%20Suite.html" target="_blank" style="border:1px solid rgba(255,255,255,.25);display:inline-flex;align-items:center;padding:0 12px;border-radius:8px;text-decoration:none;color:inherit;">&#128202; PM Suite</a>
     <button class="subtle" id="btnLockToggle" style="border:1px solid rgba(255,255,255,.25);">&#128274; Unlock editing</button>
     <div class="theme-btn-wrap">
       <button class="subtle" id="btnTheme" style="border:1px solid rgba(255,255,255,.25);" title="Change theme">&#127912; <span id="btnThemeLabel">Theme</span> &#9662;</button>
@@ -339,6 +381,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 <div class="tabbar" id="tabBar">
   <button class="tab-btn active" data-tab="progress">Progress Dashboard</button>
   <button class="tab-btn" data-tab="kpi">KPI Monitoring</button>
+  <button class="tab-btn" data-tab="projectcontrol" id="tabBtnProjectControl" style="display:none;">Project Control</button>
+  <button class="tab-btn" data-tab="manpower" id="tabBtnManpower" style="display:none;">Manpower</button>
   <button class="tab-btn" data-tab="admin" id="tabBtnAdmin" style="display:none;">Admin Panel</button>
 </div>
 </div>
@@ -351,6 +395,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   &#128274; View-only. All filters and charts work, but adding or editing data is locked. Click "Unlock editing" in the header and enter the password if you've been given editor access.
 </div>
 
+<div id="filterComboBackdrop" class="filter-combo-backdrop"></div>
 <div id="lockModalBackdrop" class="lock-modal-backdrop"></div>
 <div id="lockModal" class="lock-modal" role="dialog" aria-modal="true">
   <div class="lock-modal-icon">&#128274;</div>
@@ -465,6 +510,32 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       </div>
     </div>
 
+    <div id="erSecLessons" class="card" style="margin-bottom:16px;">
+      <div class="chart-title" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <span>Lessons Learned</span>
+        <button class="primary no-print" id="btnShowAddLesson" style="font-size:12.5px;padding:7px 12px;">+ Add Lesson Learned</button>
+      </div>
+      <div class="chart-desc">Prior lessons recorded against this equipment, so the same issue doesn't get repeated.</div>
+      <div id="addLessonForm" class="no-print" style="display:none;border:1px solid var(--border);border-radius:10px;padding:14px;margin:10px 0;background:var(--bg);">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
+          <div class="field"><label>Date</label><input type="date" id="llDate"></div>
+          <div class="field"><label>Category</label>
+            <select id="llCategory"><option>Safety</option><option>Quality</option><option>Schedule</option><option>Technical</option><option>Other</option></select>
+          </div>
+          <div class="field" style="grid-column:1/-1;"><label>Title</label><input type="text" id="llTitle" placeholder="Short summary"></div>
+          <div class="field" style="grid-column:1/-1;"><label>Related activity (optional)</label><input type="text" id="llRelatedActivity" placeholder="e.g. PSV Removal and Overhaul"></div>
+          <div class="field" style="grid-column:1/-1;"><label>What happened / root cause</label><textarea id="llDescription" rows="3" style="width:100%;font:inherit;font-size:13px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);box-sizing:border-box;"></textarea></div>
+          <div class="field" style="grid-column:1/-1;"><label>Recommendation for next time</label><textarea id="llRecommendation" rows="3" style="width:100%;font:inherit;font-size:13px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);box-sizing:border-box;"></textarea></div>
+        </div>
+        <div class="lock-modal-error" id="llError" style="text-align:left;min-height:auto;"></div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button class="primary" id="btnSaveLesson">Save lesson</button>
+          <button id="btnCancelAddLesson" style="border:1px solid var(--border);">Cancel</button>
+        </div>
+      </div>
+      <div id="lessonsLearnedList" style="margin-top:10px;"></div>
+    </div>
+
     <div id="erSecImages" class="card" style="margin-bottom:16px;">
       <div class="chart-title">Equipment Images</div>
       <div class="no-print" style="margin:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
@@ -551,6 +622,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           <button class="subtle" id="btnResetFilters" style="width:100%;box-sizing:border-box;padding:7px 14px;border:1px solid var(--border);color:var(--text2);white-space:nowrap;">Reset filters</button>
         </div>
         <div class="filters-note">Filters apply to the KPI cards, charts, and Activity detail below. Pick a Day to see just that day's progress; leave it on "All" for cumulative totals across the whole log. Every field below can be searched, typed into directly (e.g. a date, a month name, a week number), or picked from the list.</div>
+        <div class="active-filter-chips" id="activeFilterChips"></div>
       </div>
     </div>
 
@@ -892,6 +964,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       </div>
     </div>
 
+    <div id="dashLessonsSection" style="display:none;">
+      <div class="section-title">Lessons learned for this equipment</div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="chart-desc" id="dashLessonsDesc" style="margin:0;"></div>
+        <div id="dashLessonsList" style="margin-top:10px;"></div>
+      </div>
+    </div>
+
     <div class="section-title">Activity detail</div>
     <div class="card" style="margin-bottom:16px;">
       <div class="chart-title" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
@@ -950,6 +1030,82 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     </div>
   </div>
   </div>
+
+<div id="projectControlSection" class="slide-projectcontrol">
+  <div class="section-title">Project Monitoring &amp; Control</div>
+  <div class="card" style="margin-bottom:16px;">
+    <div class="admin-tabs" id="pcSubtabBar">
+      <button class="admin-subtab-btn active" data-pc-tab="summary">Summary</button>
+      <button class="admin-subtab-btn" data-pc-tab="cost">Cost</button>
+      <button class="admin-subtab-btn" data-pc-tab="revenue">Revenue</button>
+      <button class="admin-subtab-btn" data-pc-tab="pr">Purchase Requisitions</button>
+    </div>
+
+    <div class="admin-subtab-panel active" id="pcTabSummary">
+      <div id="pcSummaryBody"></div>
+    </div>
+
+    <div class="admin-subtab-panel" id="pcTabCost">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <div class="chart-desc" style="margin:0;">Actual project costs incurred, by category.</div>
+        <button class="primary no-print" id="btnShowAddCost" style="font-size:12.5px;padding:7px 12px;">+ Add Cost Entry</button>
+      </div>
+      <div id="pcCostForm" style="display:none;"></div>
+      <div id="pcCostTable" class="plan-table-wrap" style="max-height:460px;"></div>
+    </div>
+
+    <div class="admin-subtab-panel" id="pcTabRevenue">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <div class="chart-desc" style="margin:0;">Invoiced / received project revenue.</div>
+        <button class="primary no-print" id="btnShowAddRevenue" style="font-size:12.5px;padding:7px 12px;">+ Add Revenue Entry</button>
+      </div>
+      <div id="pcRevenueForm" style="display:none;"></div>
+      <div id="pcRevenueTable" class="plan-table-wrap" style="max-height:460px;"></div>
+    </div>
+
+    <div class="admin-subtab-panel" id="pcTabPr">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <div class="chart-desc" style="margin:0;">Purchase requisitions raised for the project.</div>
+        <button class="primary no-print" id="btnShowAddPr" style="font-size:12.5px;padding:7px 12px;">+ Add PR</button>
+      </div>
+      <div id="pcPrForm" style="display:none;"></div>
+      <div id="pcPrTable" class="plan-table-wrap" style="max-height:460px;"></div>
+    </div>
+  </div>
+</div>
+
+<div id="manpowerSection" class="slide-manpower">
+  <div class="section-title">Manpower</div>
+  <div class="card" style="margin-bottom:16px;">
+    <div class="admin-tabs" id="mpSubtabBar">
+      <button class="admin-subtab-btn active" data-mp-tab="summary">Summary</button>
+      <button class="admin-subtab-btn" data-mp-tab="roster">Roster</button>
+      <button class="admin-subtab-btn" data-mp-tab="documents">Documents (Visa / Gate Pass / Training)</button>
+    </div>
+
+    <div class="admin-subtab-panel active" id="mpTabSummary">
+      <div id="mpSummaryBody"></div>
+    </div>
+
+    <div class="admin-subtab-panel" id="mpTabRoster">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <div class="chart-desc" style="margin:0;">The master personnel list for this project.</div>
+        <button class="primary no-print" id="btnShowAddRoster" style="font-size:12.5px;padding:7px 12px;">+ Add Personnel</button>
+      </div>
+      <div id="mpRosterForm" style="display:none;"></div>
+      <div id="mpRosterTable" class="plan-table-wrap" style="max-height:460px;"></div>
+    </div>
+
+    <div class="admin-subtab-panel" id="mpTabDocuments">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <div class="chart-desc" style="margin:0;max-width:560px;">Visa, Gate Pass, and Training Certificate records per person. Status (Valid / Expiring / Expired) is calculated automatically from the expiry date - use the Employee ID exactly as entered on the Roster tab.</div>
+        <button class="primary no-print" id="btnShowAddDoc" style="font-size:12.5px;padding:7px 12px;">+ Add Document</button>
+      </div>
+      <div id="mpDocForm" style="display:none;"></div>
+      <div id="mpDocTable" class="plan-table-wrap" style="max-height:460px;"></div>
+    </div>
+  </div>
+</div>
 
 <div id="adminPanelSection" class="slide-admin">
   <div class="section-title">Admin Control Panel</div>
@@ -1022,6 +1178,17 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       <button class="primary" id="btnRemoveDuplicates" style="display:none;margin-left:8px;background:var(--red);border-color:var(--red);">Remove duplicates permanently</button>
       <div class="lock-modal-status" id="dedupStatus" style="margin-top:8px;"></div>
       <div id="dedupResult" style="margin-top:12px;"></div>
+
+      <hr style="margin:24px 0;border-color:var(--border);">
+      <div style="border:2px solid var(--red);border-radius:10px;padding:14px;">
+        <div style="font-weight:700;color:var(--red);margin-bottom:6px;">Danger zone: wipe all cloud activities</div>
+        <div class="chart-desc" style="margin-bottom:10px;max-width:640px;">Permanently deletes every activity record from the cloud database - not just duplicates, including currently-valid, unique ones. Only use this if you plan to immediately re-load a fresh Excel file afterward. Ask your team to close the dashboard first: if anyone else's browser still has the old data cached locally, it can silently re-push it back to the cloud and undo this.</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="text" id="wipeConfirmInput" placeholder="Type DELETE ALL to enable" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);min-width:220px;background:var(--card-solid);color:var(--text);">
+          <button id="btnWipeAllActivities" class="primary" style="background:var(--red);border-color:var(--red);" disabled>Wipe ALL cloud activities</button>
+        </div>
+        <div class="lock-modal-status" id="wipeStatus" style="margin-top:8px;"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -1317,6 +1484,9 @@ function initCloudSync(){
         loadUserProfileAndPermissions(user);
         pullCloudActivities();
         pullEquipmentImages();
+        pullDailyMeta();
+        pullLessonsLearned();
+        pullAllFinancials();
       } else {
         currentCloudUser = null;
         cloudReady = false;
@@ -1542,6 +1712,583 @@ function pullEquipmentImages(){
   }).catch(e=> console.warn('Equipment image pull failed:', e.message));
 }
 
+// --- Daily KPI/LTI/emergency-MH/bar-chart snapshot sync -----------------
+// These were historically local-only (saved to this browser's localStorage
+// via the Daily Snapshot / KPI Inputs forms and Excel import), unlike
+// activities and equipment images - meaning HSE/Quality KPI values entered
+// on one device never showed up on another. Mirror them to the cloud too,
+// one document per report date, keyed by that date so every device
+// converges on the same values. Each save only writes the specific fields
+// it actually has (via {merge:true}), so saving e.g. just the KPI Inputs
+// form never clobbers that same date's LTI/emergency-MH/bar-chart fields
+// written by a different form or device.
+const DAILY_META_COLLECTION = 'dailyMeta';
+function saveDailyMetaFieldsToCloud(k, fields){
+  if (!cloudReady || !cloudDb || !k) return;
+  const payload = Object.assign({}, fields, {
+    updatedBy: currentCloudUser ? currentCloudUser.email : null,
+    updatedAt: new Date().toISOString()
+  });
+  cloudDb.collection(DAILY_META_COLLECTION).doc(k).set(payload, { merge:true }).then(markSynced).catch(e=>{
+    console.warn('Daily meta cloud save failed for', k, e.message);
+  });
+}
+function pullDailyMeta(){
+  if (!cloudDb) return;
+  cloudDb.collection(DAILY_META_COLLECTION).get().then(snapshot=>{
+    if (!state.history.kpi) state.history.kpi = {};
+    if (!state.history.emergencyMH) state.history.emergencyMH = {};
+    if (!state.history.barChart) state.history.barChart = {};
+    let changed = false;
+    snapshot.forEach(doc=>{
+      const k = doc.id;
+      const d = doc.data() || {};
+      if (d.lti!=null && state.history.lti[k]==null){ state.history.lti[k] = d.lti; changed = true; }
+      if (d.kpi && !state.history.kpi[k]){ state.history.kpi[k] = d.kpi; changed = true; }
+      if (d.emergencyMH && !state.history.emergencyMH[k]){ state.history.emergencyMH[k] = d.emergencyMH; changed = true; }
+      if (d.barChart && !state.history.barChart[k]){ state.history.barChart[k] = d.barChart; changed = true; }
+    });
+    if (changed){
+      saveHistory(state.history);
+      rebuildRowsFromHistory();
+      if (state.rows.length) render();
+    }
+    pushAllDailyMetaToCloud();
+  }).catch(e=> console.warn('Daily meta pull failed:', e.message));
+}
+function pushAllDailyMetaToCloud(){
+  if (!cloudReady || !cloudDb) return;
+  const keys = new Set([
+    ...Object.keys(state.history.lti||{}),
+    ...Object.keys(state.history.kpi||{}),
+    ...Object.keys(state.history.emergencyMH||{}),
+    ...Object.keys(state.history.barChart||{})
+  ]);
+  keys.forEach(k=>{
+    const fields = {};
+    if (state.history.lti[k]!=null) fields.lti = state.history.lti[k];
+    if (state.history.kpi && state.history.kpi[k]) fields.kpi = state.history.kpi[k];
+    if (state.history.emergencyMH && state.history.emergencyMH[k]) fields.emergencyMH = state.history.emergencyMH[k];
+    if (state.history.barChart && state.history.barChart[k]) fields.barChart = state.history.barChart[k];
+    if (Object.keys(fields).length) saveDailyMetaFieldsToCloud(k, fields);
+  });
+}
+
+// --- Lessons Learned (per equipment) -------------------------------------
+// Same upsert-by-id cloud pattern as equipment images: keyed by Equipment ID
+// (sort field), independent of any single activity, so a lesson stays
+// attached to that equipment across however many activities/reports touch
+// it afterward.
+const LESSONS_LEARNED_COLLECTION = 'lessonsLearned';
+function lessonsLearnedFor(equipmentId){
+  return (state.history.lessonsLearned && state.history.lessonsLearned[equipmentId]) || [];
+}
+function addLessonLearned(equipmentId, entry){
+  if (!state.history.lessonsLearned) state.history.lessonsLearned = {};
+  if (!state.history.lessonsLearned[equipmentId]) state.history.lessonsLearned[equipmentId] = [];
+  state.history.lessonsLearned[equipmentId].push(entry);
+  saveHistory(state.history);
+  saveLessonLearnedToCloud(equipmentId, entry);
+  logAudit('Added Lesson Learned', 'LessonLearned', entry.id, null, { equipmentId, title: entry.title||'' });
+}
+function updateLessonLearned(equipmentId, id, patch){
+  const arr = lessonsLearnedFor(equipmentId);
+  const entry = arr.find(e=>e.id===id);
+  if (!entry) return;
+  Object.assign(entry, patch);
+  saveHistory(state.history);
+  saveLessonLearnedToCloud(equipmentId, entry);
+  logAudit('Updated Lesson Learned', 'LessonLearned', id, null, { equipmentId, title: entry.title||'' });
+}
+function deleteLessonLearned(equipmentId, id){
+  const arr = lessonsLearnedFor(equipmentId);
+  const idx = arr.findIndex(e=>e.id===id);
+  if (idx>=0) arr.splice(idx,1);
+  saveHistory(state.history);
+  deleteLessonLearnedFromCloud(id);
+  logAudit('Deleted Lesson Learned', 'LessonLearned', id, { equipmentId }, null);
+}
+function saveLessonLearnedToCloud(equipmentId, entry){
+  if (!cloudReady || !cloudDb) return;
+  cloudDb.collection(LESSONS_LEARNED_COLLECTION).doc(entry.id).set({
+    equipmentId,
+    date: entry.date || null,
+    category: entry.category || '',
+    title: entry.title || '',
+    description: entry.description || '',
+    recommendation: entry.recommendation || '',
+    relatedActivity: entry.relatedActivity || '',
+    createdBy: entry.createdBy || null,
+    createdAt: entry.createdAt || null
+  }).then(markSynced).catch(e=> console.warn('Cloud lesson save failed:', e.message));
+}
+function deleteLessonLearnedFromCloud(id){
+  if (!cloudReady || !cloudDb) return;
+  cloudDb.collection(LESSONS_LEARNED_COLLECTION).doc(id).delete().then(markSynced).catch(e=> console.warn('Cloud lesson delete failed:', e.message));
+}
+function pullLessonsLearned(){
+  if (!cloudDb) return;
+  cloudDb.collection(LESSONS_LEARNED_COLLECTION).get().then(snapshot=>{
+    if (!state.history.lessonsLearned) state.history.lessonsLearned = {};
+    let added = 0;
+    snapshot.forEach(doc=>{
+      const d = doc.data();
+      if (!d || !d.equipmentId) return;
+      if (!state.history.lessonsLearned[d.equipmentId]) state.history.lessonsLearned[d.equipmentId] = [];
+      const arr = state.history.lessonsLearned[d.equipmentId];
+      if (arr.some(e=>e.id===doc.id)) return;
+      arr.push({ id: doc.id, equipmentId: d.equipmentId, date: d.date, category: d.category, title: d.title, description: d.description, recommendation: d.recommendation, relatedActivity: d.relatedActivity, createdBy: d.createdBy, createdAt: d.createdAt });
+      added++;
+    });
+    if (added){ saveHistory(state.history); if (state.rows.length) render(); }
+  }).catch(e=> console.warn('Lessons learned pull failed:', e.message));
+}
+
+// --- Project Monitoring & Control: Cost / Revenue / Purchase Requisitions -
+// All three are project-wide ledgers (not per-equipment), each stored as a
+// flat array under state.history.financials[ledgerKey] and synced to its
+// own Firestore collection, driven by one shared config so the add-form,
+// table and cloud sync logic isn't triplicated.
+const FINANCIAL_LEDGERS = {
+  cost: {
+    collection: 'projectCosts', label: 'Cost entry', formId: 'pcCostForm', tableId: 'pcCostTable', addBtnId: 'btnShowAddCost',
+    addPerm: 'addFinancials', deletePerm: 'deleteFinancials',
+    fields: [
+      ['date','Date','date'],
+      ['category','Category','select',['Manpower','Materials','Equipment','Subcontract','Travel','Other']],
+      ['description','Description','text'],
+      ['amount','Amount','number'],
+      ['currency','Currency','text','OMR'],
+      ['reference','Reference (PO/Invoice#)','text'],
+      ['remarks','Remarks','textarea']
+    ]
+  },
+  revenue: {
+    collection: 'projectRevenue', label: 'Revenue entry', formId: 'pcRevenueForm', tableId: 'pcRevenueTable', addBtnId: 'btnShowAddRevenue',
+    addPerm: 'addFinancials', deletePerm: 'deleteFinancials',
+    fields: [
+      ['date','Date','date'],
+      ['invoiceNo','Invoice #','text'],
+      ['description','Description / Milestone','text'],
+      ['amount','Amount','number'],
+      ['currency','Currency','text','OMR'],
+      ['status','Status','select',['Invoiced','Paid','Pending','Overdue']],
+      ['remarks','Remarks','textarea']
+    ]
+  },
+  pr: {
+    collection: 'purchaseRequisitions', label: 'Purchase Requisition', formId: 'pcPrForm', tableId: 'pcPrTable', addBtnId: 'btnShowAddPr',
+    addPerm: 'addFinancials', deletePerm: 'deleteFinancials',
+    fields: [
+      ['prNumber','PR #','text'],
+      ['dateRaised','Date raised','date'],
+      ['description','Description','text'],
+      ['requestedBy','Requested by','text'],
+      ['vendor','Vendor','text'],
+      ['amount','Estimated amount','number'],
+      ['currency','Currency','text','OMR'],
+      ['status','Status','select',['Draft','Submitted','Approved','Rejected','PO Raised','Closed']],
+      ['remarks','Remarks','textarea']
+    ]
+  },
+  roster: {
+    collection: 'manpower', label: 'Manpower entry', formId: 'mpRosterForm', tableId: 'mpRosterTable', addBtnId: 'btnShowAddRoster',
+    addPerm: 'addManpower', deletePerm: 'deleteManpower',
+    fields: [
+      ['employeeId','Employee ID','text'],
+      ['fullName','Full name','text'],
+      ['trade','Trade / Role','text'],
+      ['nationality','Nationality','text'],
+      ['mobilizationDate','Mobilization date','date'],
+      ['status','Status','select',['Active','Demobilized']],
+      ['remarks','Remarks','textarea']
+    ]
+  },
+  personnelDocs: {
+    collection: 'personnelDocuments', label: 'Personnel document', formId: 'mpDocForm', tableId: 'mpDocTable', addBtnId: 'btnShowAddDoc',
+    addPerm: 'addManpower', deletePerm: 'deleteManpower',
+    fields: [
+      ['employeeId','Employee ID','text'],
+      ['docType','Document type','select',['Visa','Gate Pass','Training Certificate']],
+      ['documentNumber','Document #','text'],
+      ['issueDate','Issue date','date'],
+      ['expiryDate','Expiry date','date'],
+      ['remarks','Remarks','textarea']
+    ]
+  }
+};
+function financialEntriesFor(ledgerKey){
+  return (state.history.financials && state.history.financials[ledgerKey]) || [];
+}
+function addFinancialEntry(ledgerKey, entry){
+  if (!state.history.financials) state.history.financials = {};
+  if (!state.history.financials[ledgerKey]) state.history.financials[ledgerKey] = [];
+  state.history.financials[ledgerKey].push(entry);
+  saveHistory(state.history);
+  saveFinancialEntryToCloud(ledgerKey, entry);
+  logAudit('Added '+FINANCIAL_LEDGERS[ledgerKey].label, 'Financial:'+ledgerKey, entry.id, null, entry);
+}
+function deleteFinancialEntry(ledgerKey, id){
+  const arr = financialEntriesFor(ledgerKey);
+  const idx = arr.findIndex(e=>e.id===id);
+  if (idx>=0) arr.splice(idx,1);
+  saveHistory(state.history);
+  deleteFinancialEntryFromCloud(ledgerKey, id);
+  logAudit('Deleted '+FINANCIAL_LEDGERS[ledgerKey].label, 'Financial:'+ledgerKey, id, null, null);
+}
+function updateFinancialEntry(ledgerKey, id, patch){
+  const arr = financialEntriesFor(ledgerKey);
+  const entry = arr.find(e=>e.id===id);
+  if (!entry) return;
+  const before = Object.assign({}, entry);
+  Object.assign(entry, patch);
+  saveHistory(state.history);
+  saveFinancialEntryToCloud(ledgerKey, entry);
+  logAudit('Updated '+FINANCIAL_LEDGERS[ledgerKey].label, 'Financial:'+ledgerKey, id, before, patch);
+}
+function saveFinancialEntryToCloud(ledgerKey, entry){
+  if (!cloudReady || !cloudDb) return;
+  cloudDb.collection(FINANCIAL_LEDGERS[ledgerKey].collection).doc(entry.id).set(Object.assign({}, entry))
+    .then(markSynced).catch(e=> console.warn('Cloud financial save failed:', e.message));
+}
+function deleteFinancialEntryFromCloud(ledgerKey, id){
+  if (!cloudReady || !cloudDb) return;
+  cloudDb.collection(FINANCIAL_LEDGERS[ledgerKey].collection).doc(id).delete().then(markSynced).catch(e=> console.warn('Cloud financial delete failed:', e.message));
+}
+function pullFinancialEntries(ledgerKey){
+  if (!cloudDb) return;
+  cloudDb.collection(FINANCIAL_LEDGERS[ledgerKey].collection).get().then(snapshot=>{
+    if (!state.history.financials) state.history.financials = {};
+    if (!state.history.financials[ledgerKey]) state.history.financials[ledgerKey] = [];
+    const arr = state.history.financials[ledgerKey];
+    let added = 0;
+    snapshot.forEach(doc=>{
+      if (arr.some(e=>e.id===doc.id)) return;
+      arr.push(Object.assign({ id: doc.id }, doc.data()));
+      added++;
+    });
+    if (added) saveHistory(state.history);
+  }).catch(e=> console.warn('Financial pull failed for', ledgerKey, ':', e.message));
+}
+function pullAllFinancials(){ Object.keys(FINANCIAL_LEDGERS).forEach(pullFinancialEntries); }
+
+function financialFieldInputId(ledgerKey, fieldKey){ return `pcf_${ledgerKey}_${fieldKey}`; }
+function renderFinancialFormHtml(ledgerKey){
+  const cfg = FINANCIAL_LEDGERS[ledgerKey];
+  const inputs = cfg.fields.map(([key,label,type,extra])=>{
+    const id = financialFieldInputId(ledgerKey, key);
+    let input;
+    if (type==='select'){
+      input = `<select id="${id}">${extra.map(o=>`<option>${escapeHtml(o)}</option>`).join('')}</select>`;
+    } else if (type==='textarea'){
+      input = `<textarea id="${id}" rows="2" style="width:100%;font:inherit;font-size:13px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);box-sizing:border-box;"></textarea>`;
+    } else {
+      input = `<input type="${type}" id="${id}">`;
+    }
+    const span = type==='textarea' ? 'grid-column:1/-1;' : '';
+    return `<div class="field" style="${span}"><label>${escapeHtml(label)}</label>${input}</div>`;
+  }).join('');
+  return `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">${inputs}</div>
+    <div class="lock-modal-error" id="pcf_${ledgerKey}_error" style="text-align:left;min-height:auto;"></div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button class="primary" id="pcf_${ledgerKey}_save">Save</button>
+      <button id="pcf_${ledgerKey}_cancel" style="border:1px solid var(--border);">Cancel</button>
+    </div>`;
+}
+const financialEditingState = {};
+function resetFinancialForm(ledgerKey){
+  const cfg = FINANCIAL_LEDGERS[ledgerKey];
+  cfg.fields.forEach(([key,label,type,extra])=>{
+    const el = document.getElementById(financialFieldInputId(ledgerKey,key));
+    if (!el) return;
+    if (type==='date') el.value = dateToInputValue(new Date());
+    else if (type==='select') el.value = extra[0];
+    else if (type==='text' && extra) el.value = extra;
+    else el.value = '';
+  });
+  const errEl = document.getElementById(`pcf_${ledgerKey}_error`);
+  if (errEl) errEl.textContent = '';
+  financialEditingState[ledgerKey] = null;
+  const saveBtn = document.getElementById(`pcf_${ledgerKey}_save`);
+  if (saveBtn) saveBtn.textContent = 'Save';
+}
+function startEditFinancialEntry(ledgerKey, id){
+  const cfg = FINANCIAL_LEDGERS[ledgerKey];
+  const entry = financialEntriesFor(ledgerKey).find(e=>e.id===id);
+  if (!entry) return;
+  cfg.fields.forEach(([key,label,type])=>{
+    const el = document.getElementById(financialFieldInputId(ledgerKey,key));
+    if (!el) return;
+    el.value = entry[key]!=null ? entry[key] : '';
+  });
+  const errEl = document.getElementById(`pcf_${ledgerKey}_error`);
+  if (errEl) errEl.textContent = '';
+  financialEditingState[ledgerKey] = id;
+  const saveBtn = document.getElementById(`pcf_${ledgerKey}_save`);
+  if (saveBtn) saveBtn.textContent = 'Update';
+  document.getElementById(cfg.formId).style.display = '';
+  document.getElementById(cfg.formId).scrollIntoView({behavior:'smooth', block:'center'});
+}
+function saveFinancialForm(ledgerKey){
+  const cfg = FINANCIAL_LEDGERS[ledgerKey];
+  const values = {};
+  cfg.fields.forEach(([key,label,type])=>{
+    const el = document.getElementById(financialFieldInputId(ledgerKey,key));
+    if (!el) return;
+    values[key] = type==='number' ? (Number(el.value)||0) : el.value.trim();
+  });
+  const errEl = document.getElementById(`pcf_${ledgerKey}_error`);
+  const hasAmount = cfg.fields.some(([k,l,t])=>t==='number');
+  if (hasAmount && !values.amount){ errEl.textContent = 'Enter an amount first.'; return; }
+  const editingId = financialEditingState[ledgerKey];
+  if (editingId){
+    updateFinancialEntry(ledgerKey, editingId, values);
+  } else {
+    const entry = Object.assign({ id: genId(), createdBy: currentCloudUser ? currentCloudUser.email : null, createdAt: new Date().toISOString() }, values);
+    addFinancialEntry(ledgerKey, entry);
+  }
+  document.getElementById(cfg.formId).style.display = 'none';
+  financialEditingState[ledgerKey] = null;
+  if (ledgerKey==='personnelDocs') renderPersonnelDocsTable(); else renderFinancialTable(ledgerKey);
+  refreshLedgerSummary(ledgerKey);
+}
+function refreshLedgerSummary(ledgerKey){
+  if (ledgerKey==='roster' || ledgerKey==='personnelDocs') renderManpowerSummary();
+  else renderProjectControlSummary();
+}
+function initFinancialForm(ledgerKey){
+  const cfg = FINANCIAL_LEDGERS[ledgerKey];
+  const container = document.getElementById(cfg.formId);
+  if (!container || container.dataset.built) return;
+  container.dataset.built = '1';
+  container.style.border = '1px solid var(--border)';
+  container.style.borderRadius = '10px';
+  container.style.padding = '14px';
+  container.style.marginBottom = '14px';
+  container.style.background = 'var(--bg)';
+  container.innerHTML = renderFinancialFormHtml(ledgerKey);
+  on(cfg.addBtnId, 'click', ()=>{ resetFinancialForm(ledgerKey); container.style.display = ''; });
+  const cancelBtn = document.getElementById(`pcf_${ledgerKey}_cancel`);
+  if (cancelBtn) cancelBtn.addEventListener('click', ()=>{ container.style.display = 'none'; });
+  const saveBtn = document.getElementById(`pcf_${ledgerKey}_save`);
+  if (saveBtn) saveBtn.addEventListener('click', ()=> saveFinancialForm(ledgerKey));
+}
+function financialBadgeClass(ledgerKey, status){
+  const s = String(status||'').toLowerCase().replace(/\s+/g,'');
+  if (ledgerKey==='pr') return `badge-pr-${s||'draft'}`;
+  if (ledgerKey==='revenue') return `badge-rev-${s||'pending'}`;
+  return '';
+}
+function fmtMoney(n){ return (Number(n)||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function renderFinancialTable(ledgerKey){
+  const cfg = FINANCIAL_LEDGERS[ledgerKey];
+  const container = document.getElementById(cfg.tableId);
+  if (!container) return;
+  const canAdd = !currentUserProfile || hasPermission(cfg.addPerm);
+  const canDelete = !currentUserProfile || hasPermission(cfg.deletePerm);
+  const addBtn = document.getElementById(cfg.addBtnId);
+  if (addBtn) addBtn.style.display = canAdd ? '' : 'none';
+  const entries = financialEntriesFor(ledgerKey).slice().sort((a,b)=>{
+    const da = a.date || a.dateRaised || '';
+    const db = b.date || b.dateRaised || '';
+    return String(db).localeCompare(String(da));
+  });
+  if (!entries.length){
+    container.innerHTML = '<div style="color:var(--text2);font-size:13px;padding:10px;">No entries yet.</div>';
+    return;
+  }
+  const statusFieldKey = cfg.fields.some(([k])=>k==='status') ? 'status' : null;
+  const headers = cfg.fields.map(([k,l])=>`<th>${escapeHtml(l)}</th>`).join('') + '<th></th>';
+  const rows = entries.map(e=>{
+    const cells = cfg.fields.map(([k,l,t])=>{
+      let v;
+      if (k===statusFieldKey) v = `<span class="badge ${financialBadgeClass(ledgerKey, e[k])}">${escapeHtml(e[k]||'')}</span>`;
+      else if (t==='number') v = fmtMoney(e[k]);
+      else v = escapeHtml(e[k]||'-');
+      const wrapClass = (t==='textarea' || t==='text') ? ' class="pc-wrap"' : '';
+      return `<td${wrapClass}>${v}</td>`;
+    }).join('');
+    const editBtn = canAdd ? `<button type="button" class="subtle pcf-edit" data-ledger="${ledgerKey}" data-id="${e.id}" style="font-size:10px;padding:3px 6px;border:1px solid var(--border);">Edit</button>` : '';
+    const delBtn = canDelete ? `<button type="button" class="subtle pcf-delete" data-ledger="${ledgerKey}" data-id="${e.id}" style="font-size:10px;padding:3px 6px;color:var(--red);border:1px solid var(--border);">Delete</button>` : '';
+    return `<tr>${cells}<td style="white-space:nowrap;">${editBtn} ${delBtn}</td></tr>`;
+  }).join('');
+  container.innerHTML = `<table class="data-table pc-table"><thead><tr>${headers}</tr></thead><tbody>${rows}</tbody></table>`;
+  container.querySelectorAll('.pcf-edit').forEach(btn=>{
+    btn.addEventListener('click', ()=> startEditFinancialEntry(btn.getAttribute('data-ledger'), btn.getAttribute('data-id')));
+  });
+  container.querySelectorAll('.pcf-delete').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      if (!confirm('Delete this entry? This cannot be undone.')) return;
+      const lk = btn.getAttribute('data-ledger');
+      deleteFinancialEntry(lk, btn.getAttribute('data-id'));
+      renderFinancialTable(lk);
+      refreshLedgerSummary(lk);
+    });
+  });
+}
+function monthlyCostRevenueSeries(){
+  const costByMonth = {}, revByMonth = {};
+  const months = new Set();
+  financialEntriesFor('cost').forEach(e=>{
+    const m = (e.date||'').slice(0,7);
+    if (!m) return;
+    months.add(m);
+    costByMonth[m] = (costByMonth[m]||0) + (Number(e.amount)||0);
+  });
+  financialEntriesFor('revenue').forEach(e=>{
+    const m = (e.date||'').slice(0,7);
+    if (!m) return;
+    months.add(m);
+    revByMonth[m] = (revByMonth[m]||0) + (Number(e.amount)||0);
+  });
+  const sorted = Array.from(months).sort();
+  return {
+    labels: sorted.map(m=> monthOptionLabel(m)),
+    cost: sorted.map(m=> costByMonth[m]||0),
+    revenue: sorted.map(m=> revByMonth[m]||0)
+  };
+}
+function renderCostRevenueChart(){
+  const canvas = document.getElementById('chartCostRevenue');
+  if (!canvas) return;
+  const data = monthlyCostRevenueSeries();
+  const cc = chartColors();
+  buildOrUpdateChart('chartCostRevenue', {
+    type: 'bar',
+    data: {
+      labels: data.labels.length ? data.labels : ['No dated entries yet'],
+      datasets: [
+        { label: 'Cost', data: data.labels.length ? data.cost : [0], backgroundColor: '#ef4444' },
+        { label: 'Revenue', data: data.labels.length ? data.revenue : [0], backgroundColor: '#10b981' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position:'bottom', labels:{color:cc.text} },
+        tooltip: { backgroundColor:cc.tooltipBg, titleColor:cc.tooltipText, bodyColor:cc.tooltipText },
+        datalabels: { display:false }
+      },
+      scales: {
+        x: { ticks:{color:cc.text}, grid:{color:cc.grid} },
+        y: { ticks:{color:cc.text}, grid:{color:cc.grid}, beginAtZero:true }
+      }
+    }
+  });
+}
+function renderProjectControlSummary(){
+  const el = document.getElementById('pcSummaryBody');
+  if (!el) return;
+  const totalCost = financialEntriesFor('cost').reduce((s,e)=>s+(Number(e.amount)||0),0);
+  const totalRevenue = financialEntriesFor('revenue').reduce((s,e)=>s+(Number(e.amount)||0),0);
+  const margin = totalRevenue - totalCost;
+  const prEntries = financialEntriesFor('pr');
+  const prOpen = prEntries.filter(e=> !['Closed','Rejected'].includes(e.status)).length;
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;">
+      ${kpiTile('Total cost', fmtMoney(totalCost))}
+      ${kpiTile('Total revenue', fmtMoney(totalRevenue))}
+      ${kpiTile('Margin', fmtMoney(margin))}
+      ${kpiTile('Open PRs', prOpen)}
+    </div>
+    <div class="chart-title" style="margin-top:20px;">Cost vs Revenue by month</div>
+    <div class="chart-box" style="height:280px;margin-top:10px;">
+      <canvas id="chartCostRevenue"></canvas>
+    </div>`;
+  renderCostRevenueChart();
+}
+function renderProjectControlPanel(){
+  ['cost','revenue','pr'].forEach(ledgerKey=>{
+    initFinancialForm(ledgerKey);
+    renderFinancialTable(ledgerKey);
+  });
+  renderProjectControlSummary();
+}
+
+// --- Manpower: roster + Visa/Gate Pass/Training document tracking --------
+// Reuses the same generic ledger engine as Project Control (roster and
+// personnelDocs are entries in FINANCIAL_LEDGERS too) - only the Documents
+// table is hand-written instead of the generic renderer, since expiry
+// status (Valid / Expiring soon / Expired) is computed from today's date
+// rather than stored, so it never goes stale.
+function personnelDocStatus(expiryDate){
+  if (!expiryDate) return { label:'-', cls:'' };
+  const today = new Date(); today.setHours(0,0,0,0);
+  const exp = new Date(expiryDate); exp.setHours(0,0,0,0);
+  if (isNaN(exp.getTime())) return { label:'-', cls:'' };
+  const days = Math.round((exp-today)/86400000);
+  if (days < 0) return { label:'Expired', cls:'badge-pr-rejected' };
+  if (days <= 30) return { label:`Expiring in ${days}d`, cls:'badge-pr-submitted' };
+  return { label:'Valid', cls:'badge-pr-approved' };
+}
+function renderPersonnelDocsTable(){
+  const container = document.getElementById('mpDocTable');
+  if (!container) return;
+  const canAdd = !currentUserProfile || hasPermission('addManpower');
+  const canDelete = !currentUserProfile || hasPermission('deleteManpower');
+  const addBtn = document.getElementById('btnShowAddDoc');
+  if (addBtn) addBtn.style.display = canAdd ? '' : 'none';
+  const entries = financialEntriesFor('personnelDocs').slice().sort((a,b)=> String(a.expiryDate||'').localeCompare(String(b.expiryDate||'')));
+  if (!entries.length){
+    container.innerHTML = '<div style="color:var(--text2);font-size:13px;padding:10px;">No documents recorded yet.</div>';
+    return;
+  }
+  const rows = entries.map(e=>{
+    const st = personnelDocStatus(e.expiryDate);
+    const editBtn = canAdd ? `<button type="button" class="subtle pcf-edit" data-ledger="personnelDocs" data-id="${e.id}" style="font-size:10px;padding:3px 6px;border:1px solid var(--border);">Edit</button>` : '';
+    const delBtn = canDelete ? `<button type="button" class="subtle pcf-delete" data-ledger="personnelDocs" data-id="${e.id}" style="font-size:10px;padding:3px 6px;color:var(--red);border:1px solid var(--border);">Delete</button>` : '';
+    return `<tr>
+      <td>${escapeHtml(e.employeeId||'-')}</td>
+      <td>${escapeHtml(e.docType||'-')}</td>
+      <td>${escapeHtml(e.documentNumber||'-')}</td>
+      <td>${escapeHtml(e.issueDate||'-')}</td>
+      <td>${escapeHtml(e.expiryDate||'-')}</td>
+      <td><span class="badge ${st.cls}">${st.label}</span></td>
+      <td class="pc-wrap">${escapeHtml(e.remarks||'-')}</td>
+      <td style="white-space:nowrap;">${editBtn} ${delBtn}</td>
+    </tr>`;
+  }).join('');
+  container.innerHTML = `<table class="data-table pc-table"><thead><tr><th>Employee ID</th><th>Type</th><th>Document #</th><th>Issue date</th><th>Expiry date</th><th>Status</th><th>Remarks</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+  container.querySelectorAll('.pcf-edit').forEach(btn=>{
+    btn.addEventListener('click', ()=> startEditFinancialEntry('personnelDocs', btn.getAttribute('data-id')));
+  });
+  container.querySelectorAll('.pcf-delete').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      if (!confirm('Delete this document record? This cannot be undone.')) return;
+      deleteFinancialEntry('personnelDocs', btn.getAttribute('data-id'));
+      renderPersonnelDocsTable();
+      renderManpowerSummary();
+    });
+  });
+}
+function renderManpowerSummary(){
+  const el = document.getElementById('mpSummaryBody');
+  if (!el) return;
+  const roster = financialEntriesFor('roster');
+  const activeCount = roster.filter(r=>r.status!=='Demobilized').length;
+  const docs = financialEntriesFor('personnelDocs');
+  let expired = 0, expiringSoon = 0;
+  docs.forEach(d=>{
+    const st = personnelDocStatus(d.expiryDate);
+    if (st.label==='Expired') expired++; else if (st.label.startsWith('Expiring')) expiringSoon++;
+  });
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;">
+      ${kpiTile('Active personnel', activeCount)}
+      ${kpiTile('Total documents tracked', docs.length)}
+      ${kpiTile('Expiring within 30 days', expiringSoon)}
+      ${kpiTile('Expired', expired)}
+    </div>`;
+}
+function renderManpowerPanel(){
+  initFinancialForm('roster');
+  renderFinancialTable('roster');
+  initFinancialForm('personnelDocs');
+  renderPersonnelDocsTable();
+  renderManpowerSummary();
+}
+
 // --- Roles, permissions, users, audit trail -----------------------------
 // This app is a single static HTML file talking to Firestore directly from
 // the browser - there is no backend/Cloud Functions project behind it. That
@@ -1569,14 +2316,22 @@ const PERMISSION_KEYS = [
   ['deleteImages','Delete equipment images'],
   ['importExcel','Import Excel'],
   ['exportExcel','Export Excel'],
-  ['manageUsers','Manage users & permissions']
+  ['manageUsers','Manage users & permissions'],
+  ['addLessonLearned','Add lesson learned'],
+  ['deleteLessonLearned','Delete lesson learned'],
+  ['viewFinancials','View Project Control (cost/revenue/PR)'],
+  ['addFinancials','Add cost/revenue/PR entries'],
+  ['deleteFinancials','Delete cost/revenue/PR entries'],
+  ['viewManpower','View Manpower (roster, visa, gate pass, training)'],
+  ['addManpower','Add manpower/document entries'],
+  ['deleteManpower','Delete manpower/document entries']
 ];
 function allPerms(v){ const o={}; PERMISSION_KEYS.forEach(([k])=>{ o[k]=v; }); return o; }
 const DEFAULT_ROLE_PERMISSIONS = {
   SuperAdmin: allPerms(true),
   Admin: Object.assign(allPerms(true), {}),
-  Engineer: Object.assign(allPerms(false), { addActivity:true, editActivity:true, changeStatus:true, rescheduleActivity:true, viewReports:true, buildEquipmentReport:true, exportPdf:true, uploadImages:true, importExcel:true, exportExcel:true }),
-  Supervisor: Object.assign(allPerms(false), { editActivity:true, changeStatus:true, rescheduleActivity:true, viewReports:true, buildEquipmentReport:true, exportPdf:true, exportExcel:true }),
+  Engineer: Object.assign(allPerms(false), { addActivity:true, editActivity:true, changeStatus:true, rescheduleActivity:true, viewReports:true, buildEquipmentReport:true, exportPdf:true, uploadImages:true, importExcel:true, exportExcel:true, addLessonLearned:true }),
+  Supervisor: Object.assign(allPerms(false), { editActivity:true, changeStatus:true, rescheduleActivity:true, viewReports:true, buildEquipmentReport:true, exportPdf:true, exportExcel:true, addLessonLearned:true }),
   Viewer: Object.assign(allPerms(false), { viewReports:true, exportPdf:true })
 };
 const USERS_COLLECTION = 'users';
@@ -1646,6 +2401,20 @@ function applyRolePermissionUI(){
   const adminTab = document.getElementById('tabBtnAdmin');
   if (adminTab) adminTab.style.display = isAdminRole() ? '' : 'none';
   if (!isAdminRole() && document.body.classList.contains('tab-admin')){
+    const progressTab = document.querySelector('.tab-btn[data-tab="progress"]');
+    if (progressTab) progressTab.click();
+  }
+  const canViewFinancials = !!currentUserProfile && (currentUserProfile.role==='SuperAdmin' || hasPermission('viewFinancials'));
+  const pcTab = document.getElementById('tabBtnProjectControl');
+  if (pcTab) pcTab.style.display = canViewFinancials ? '' : 'none';
+  if (!canViewFinancials && document.body.classList.contains('tab-projectcontrol')){
+    const progressTab = document.querySelector('.tab-btn[data-tab="progress"]');
+    if (progressTab) progressTab.click();
+  }
+  const canViewManpower = !!currentUserProfile && (currentUserProfile.role==='SuperAdmin' || hasPermission('viewManpower'));
+  const mpTab = document.getElementById('tabBtnManpower');
+  if (mpTab) mpTab.style.display = canViewManpower ? '' : 'none';
+  if (!canViewManpower && document.body.classList.contains('tab-manpower')){
     const progressTab = document.querySelector('.tab-btn[data-tab="progress"]');
     if (progressTab) progressTab.click();
   }
@@ -2044,6 +2813,7 @@ function scanForDuplicateActivities(){
     document.getElementById('btnRemoveDuplicates').style.display = '';
   }).catch(e=>{ statusEl.textContent = 'Scan failed: ' + e.message; });
 }
+function wait(ms){ return new Promise(resolve=>setTimeout(resolve, ms)); }
 function removeDuplicateActivities(){
   if (!lastDuplicateScan || !lastDuplicateScan.dupGroups.length) return;
   const total = lastDuplicateScan.dupGroups.reduce((s,docs)=>s+docs.length-1,0);
@@ -2056,9 +2826,17 @@ function removeDuplicateActivities(){
     docs.forEach(d=>{ if (d.id !== keeper.id) toDelete.push(d.id); });
   });
   btn.disabled = true;
-  const CHUNK = 400;
+  // Small chunks with a pause between them, plus automatic retry with a
+  // growing backoff specifically for resource-exhausted (rate limit) errors
+  // - deleting thousands of records is exactly the kind of burst that can
+  // trip Firestore's short-term write-rate protection even on a plan with
+  // plenty of quota left. Deleting an already-deleted doc is a harmless
+  // no-op, so it's always safe to just click this again if it stops partway.
+  const CHUNK = 200;
+  const PAUSE_MS = 400;
   let i = 0;
-  function nextChunk(){
+  function nextChunk(retriesLeft){
+    retriesLeft = retriesLeft==null ? 6 : retriesLeft;
     if (i >= toDelete.length){
       statusEl.textContent = `Done. Removed ${toDelete.length} duplicate record(s).`;
       logAudit('Removed Duplicate Activities', 'Activity', 'bulk', null, { removedCount: toDelete.length });
@@ -2074,9 +2852,15 @@ function removeDuplicateActivities(){
     batch.commit().then(()=>{
       i += CHUNK;
       statusEl.textContent = `Deleting... ${Math.min(i,toDelete.length)} of ${toDelete.length}`;
-      nextChunk();
+      return wait(PAUSE_MS).then(()=>nextChunk());
     }).catch(e=>{
-      statusEl.textContent = 'Delete failed partway through: ' + e.message;
+      if (e.code==='resource-exhausted' && retriesLeft>0){
+        const backoff = (7-retriesLeft) * 3000;
+        statusEl.textContent = `Rate limit hit - pausing ${Math.round(backoff/1000)}s before retrying (${Math.min(i,toDelete.length)} of ${toDelete.length} done so far)...`;
+        wait(backoff).then(()=>nextChunk(retriesLeft-1));
+        return;
+      }
+      statusEl.textContent = `Stopped after ${i} of ${toDelete.length}: ${e.message}. It's safe to click "Remove duplicates permanently" again to continue - already-removed records are simply skipped.`;
       btn.disabled = false;
     });
   }
@@ -2084,6 +2868,55 @@ function removeDuplicateActivities(){
 }
 on('btnScanDuplicates', 'click', scanForDuplicateActivities);
 on('btnRemoveDuplicates', 'click', removeDuplicateActivities);
+
+// --- Wipe ALL cloud activities (Super Admin only, requires typed confirm) -
+on('wipeConfirmInput', 'input', (e)=>{
+  document.getElementById('btnWipeAllActivities').disabled = e.target.value.trim() !== 'DELETE ALL';
+});
+function wipeAllCloudActivities(){
+  if (document.getElementById('wipeConfirmInput').value.trim() !== 'DELETE ALL') return;
+  if (!confirm('This will PERMANENTLY delete EVERY activity record in the cloud database, including currently-valid ones. This cannot be undone. Are you absolutely sure?')) return;
+  if (!cloudDb) return;
+  const statusEl = document.getElementById('wipeStatus');
+  const btn = document.getElementById('btnWipeAllActivities');
+  btn.disabled = true;
+  statusEl.textContent = 'Reading all activity IDs...';
+  cloudDb.collection(CLOUD_COLLECTION).get().then(snapshot=>{
+    const ids = [];
+    snapshot.forEach(doc=>ids.push(doc.id));
+    if (!ids.length){ statusEl.textContent = 'The cloud activities collection is already empty.'; btn.disabled=false; return; }
+    const CHUNK = 200, PAUSE_MS = 400;
+    let i = 0;
+    function nextChunk(retriesLeft){
+      retriesLeft = retriesLeft==null ? 6 : retriesLeft;
+      if (i >= ids.length){
+        statusEl.textContent = `Done. Deleted ${ids.length} activity record(s) from the cloud. Now clear your local history (below) and load your fresh Excel file to repopulate it.`;
+        logAudit('Wiped All Cloud Activities', 'Activity', 'bulk', null, { removedCount: ids.length });
+        document.getElementById('wipeConfirmInput').value = '';
+        renderCloudStatus();
+        return;
+      }
+      const batch = cloudDb.batch();
+      ids.slice(i, i+CHUNK).forEach(id=>batch.delete(cloudDb.collection(CLOUD_COLLECTION).doc(id)));
+      batch.commit().then(()=>{
+        i += CHUNK;
+        statusEl.textContent = `Deleting... ${Math.min(i,ids.length)} of ${ids.length}`;
+        return wait(PAUSE_MS).then(()=>nextChunk());
+      }).catch(e=>{
+        if (e.code==='resource-exhausted' && retriesLeft>0){
+          const backoff = (7-retriesLeft)*3000;
+          statusEl.textContent = `Rate limit hit - pausing ${Math.round(backoff/1000)}s before retrying (${Math.min(i,ids.length)} of ${ids.length} done so far)...`;
+          wait(backoff).then(()=>nextChunk(retriesLeft-1));
+          return;
+        }
+        statusEl.textContent = `Stopped after ${i} of ${ids.length}: ${e.message}. It's safe to type DELETE ALL and click the button again to continue - already-removed records are simply skipped.`;
+        btn.disabled = false;
+      });
+    }
+    nextChunk();
+  }).catch(e=>{ statusEl.textContent = 'Failed to read activities: ' + e.message; btn.disabled=false; });
+}
+on('btnWipeAllActivities', 'click', wipeAllCloudActivities);
 
 function renderAdminPanel(){
   if (!isAdminRole()) return;
@@ -2713,6 +3546,9 @@ function monthOptionLabel(v){
 // resolves free-typed text (a date, a month name, a week number, ...) to
 // the matching option before applying it as the real select's value.
 const FILTER_COMBO_IDS = ['fScope','fDiscipline','fMonth','fWeek','fDay','fStatus','fSortField'];
+const FILTER_COMBO_COLORS = { fScope:'#2f6fed', fDiscipline:'#8b5cf6', fMonth:'#06b6d4', fWeek:'#f59e0b', fDay:'#ef4444', fStatus:'#10b981', fSortField:'#6366f1' };
+const FILTER_COMBO_LABELS = { fScope:'Scope', fDiscipline:'Discipline', fMonth:'Month', fWeek:'Week', fDay:'Day', fStatus:'Status', fSortField:'Equipment' };
+const FILTER_COMBO_KEYS = { fScope:'scope', fDiscipline:'discipline', fMonth:'month', fWeek:'week', fDay:'day', fStatus:'status', fSortField:'sortField' };
 const MONTH_NAMES = ['january','february','march','april','may','june','july','august','september','october','november','december'];
 function comboOptionsOf(select){ return Array.from(select.options); }
 function comboLabelFor(select){
@@ -2787,6 +3623,8 @@ function closeFilterComboList(id){
   const list = wrapper.querySelector('.filter-combo-list');
   list.style.display = 'none';
   list.dataset.highlighted = '';
+  const backdrop = document.getElementById('filterComboBackdrop');
+  if (backdrop) backdrop.classList.remove('open');
 }
 function renderFilterComboList(id, query){
   const select = document.getElementById(id);
@@ -2798,7 +3636,8 @@ function renderFilterComboList(id, query){
   if (!filtered.length){
     list.innerHTML = `<div class="filter-combo-empty">No matching results</div>`;
   } else {
-    list.innerHTML = filtered.map(o=>`<div class="filter-combo-option${o.value===select.value?' selected':''}" data-value="${escapeHtml(o.value)}">${escapeHtml(o.textContent)}</div>`).join('');
+    const dotColor = FILTER_COMBO_COLORS[id] || 'var(--blue)';
+    list.innerHTML = filtered.map(o=>`<div class="filter-combo-option${o.value===select.value?' selected':''}" data-value="${escapeHtml(o.value)}"><span class="filter-combo-option-dot" style="background:${dotColor}"></span>${escapeHtml(o.textContent)}</div>`).join('');
     list.querySelectorAll('.filter-combo-option').forEach(el=>{
       el.addEventListener('mousedown', (e)=>{
         e.preventDefault();
@@ -2809,6 +3648,8 @@ function renderFilterComboList(id, query){
   }
   list.style.display = 'block';
   list.dataset.highlighted = '';
+  const backdrop = document.getElementById('filterComboBackdrop');
+  if (backdrop) backdrop.classList.add('open');
 }
 function moveFilterComboHighlight(id, dir){
   const select = document.getElementById(id);
@@ -2822,6 +3663,11 @@ function moveFilterComboHighlight(id, dir){
   items[idx].classList.add('highlighted');
   items[idx].scrollIntoView({block:'nearest'});
 }
+on('filterComboBackdrop', 'click', ()=>{
+  document.querySelectorAll('.filter-combo-list').forEach(l=>{ l.style.display='none'; l.dataset.highlighted=''; });
+  document.getElementById('filterComboBackdrop').classList.remove('open');
+  if (document.activeElement && document.activeElement.classList.contains('filter-combo-input')) document.activeElement.blur();
+});
 function initFilterCombos(){
   FILTER_COMBO_IDS.forEach(id=>{
     const select = document.getElementById(id);
@@ -2847,6 +3693,11 @@ function initFilterCombos(){
     clearBtn.title = 'Clear (set to All)';
     clearBtn.textContent = '×';
     inputWrap.appendChild(clearBtn);
+    const badge = document.createElement('span');
+    badge.className = 'filter-combo-badge';
+    badge.style.background = FILTER_COMBO_COLORS[id] || 'var(--blue)';
+    badge.textContent = '1';
+    inputWrap.appendChild(badge);
     const list = document.createElement('div');
     list.className = 'filter-combo-list';
     wrapper.appendChild(list);
@@ -2879,6 +3730,32 @@ function initFilterCombos(){
 on('btnResetFilters', 'click', ()=>{
   FILTER_COMBO_IDS.forEach(id=> applyComboValue(id, 'All'));
 });
+
+function renderActiveFilterChips(){
+  const container = document.getElementById('activeFilterChips');
+  if (!container) return;
+  const f = currentFilters();
+  const chips = [];
+  FILTER_COMBO_IDS.forEach(id=>{
+    const key = FILTER_COMBO_KEYS[id];
+    const val = f[key];
+    if (!val || val==='All') return;
+    const select = document.getElementById(id);
+    const label = comboLabelFor(select) || val;
+    chips.push({ id, text: `${FILTER_COMBO_LABELS[id]}: ${label}`, color: FILTER_COMBO_COLORS[id] });
+  });
+  if (!chips.length){ container.innerHTML = ''; container.style.display = 'none'; return; }
+  container.style.display = 'flex';
+  container.innerHTML = chips.map(c=>
+    `<span class="active-filter-chip" style="background:${c.color}">${escapeHtml(c.text)}<button type="button" data-clear-chip="${c.id}" title="Remove this filter">&times;</button></span>`
+  ).join('') + `<a class="filters-discard-link" id="btnDiscardAllChips">Discard all</a>`;
+  container.querySelectorAll('[data-clear-chip]').forEach(btn=>{
+    btn.addEventListener('click', ()=> applyComboValue(btn.getAttribute('data-clear-chip'), 'All'));
+  });
+  on('btnDiscardAllChips', 'click', ()=>{
+    FILTER_COMBO_IDS.forEach(id=> applyComboValue(id, 'All'));
+  });
+}
 
 on('btnBuildEquipmentReport', 'click', openEquipmentReport);
 on('btnCloseEquipmentReport', 'click', closeEquipmentReport);
@@ -2965,6 +3842,25 @@ on('btnPrintEquipmentReport', 'click', ()=>{
   printOrExportPdf(`${sanitizeForFilename(equipmentId)}_Equipment_Maintenance_Report_${periodTag}`);
 });
 
+function computeDayOptionsForMonth(monthFilter){
+  let rows = state.rows;
+  if (monthFilter && monthFilter !== 'All'){
+    rows = rows.filter(r => r.reportDate && monthKey(r.reportDate) === monthFilter);
+  }
+  return ['All', ...Array.from(new Set(rows.map(r=>r.reportDate).filter(Boolean).map(dateKey))).sort()];
+}
+function refreshDayOptions(){
+  const dayEl = document.getElementById('fDay');
+  const monthEl = document.getElementById('fMonth');
+  if (!dayEl || !monthEl) return;
+  const days = computeDayOptionsForMonth(monthEl.value);
+  const prev = dayEl.value || localStorage.getItem('apstt1_day') || 'All';
+  dayEl.innerHTML = days.map(v=>`<option value="${v}">${v}</option>`).join('');
+  dayEl.value = days.includes(prev) ? prev : 'All';
+  localStorage.setItem('apstt1_day', dayEl.value);
+  dayEl.onchange = () => { localStorage.setItem('apstt1_day', dayEl.value); render(); };
+  refreshFilterCombo('fDay');
+}
 function fillFilterOptions(){
   const scopes = ['All', ...Array.from(new Set(state.rows.map(r=>r.scope).filter(Boolean)))];
   const disciplines = ['All', ...Array.from(new Set(state.rows.map(r=>r.discipline).filter(Boolean)))];
@@ -2974,7 +3870,6 @@ function fillFilterOptions(){
   const statusesFixed = ['Completed','In Progress','Not Started','Rescheduled'];
   const statusesFromData = Array.from(new Set(state.rows.map(r=>r.status).filter(Boolean)));
   const statuses = ['All', ...Array.from(new Set([...statusesFixed, ...statusesFromData]))];
-  const days = ['All', ...Array.from(new Set(state.rows.map(r=>r.reportDate).filter(Boolean).map(dateKey))).sort()];
   const sortFields = ['All', ...Array.from(new Set(state.rows.map(r=>r.sortField).filter(Boolean))).sort()];
   const months = ['All', ...Array.from(new Set(state.rows.map(r=>r.reportDate).filter(Boolean).map(monthKey))).sort()];
 
@@ -2989,7 +3884,16 @@ function fillFilterOptions(){
   setOpts('fDiscipline', disciplines, 'apstt1_discipline', 'All', disciplineOptionLabel);
   setOpts('fMonth', months, 'apstt1_month', 'All', monthOptionLabel);
   setOpts('fWeek', weeks, 'apstt1_week', 'All', weekOptionLabel);
-  setOpts('fDay', days, 'apstt1_day', 'All');
+  // Day cascades from Month: once a Month is picked, Day only ever offers
+  // dates within that month (and is reset to "All" if the previously
+  // selected day no longer belongs to the new month). Re-run whenever Month
+  // changes, in addition to the normal render().
+  refreshDayOptions();
+  document.getElementById('fMonth').onchange = () => {
+    localStorage.setItem('apstt1_month', document.getElementById('fMonth').value);
+    refreshDayOptions();
+    render();
+  };
   setOpts('fStatus', statuses, 'apstt1_status', 'All');
   setOpts('fSortField', sortFields, 'apstt1_sortfield', 'All');
   initFilterCombos();
@@ -3936,6 +4840,8 @@ function render(){
   document.getElementById('subtitleLine').textContent = `Daily Progress Report . ${dayCount} day(s) recorded . Latest report date ${maxDateStr}`;
   const reportBtn = document.getElementById('btnBuildEquipmentReport');
   if (reportBtn) reportBtn.style.display = (f.sortField && f.sortField!=='All') ? 'inline-block' : 'none';
+  renderActiveFilterChips();
+  renderDashLessonsPreview();
 }
 
 // --- Equipment Report Builder --------------------------------------------
@@ -4070,6 +4976,134 @@ function renderEquipmentReport(){
     </tr>`).join('') : `<tr><td colspan="8" style="color:var(--text2)">No activities found for this equipment and period.</td></tr>`;
 
   renderEquipmentImageGallery(equipmentId);
+  renderLessonsLearnedList(equipmentId);
+}
+function lessonCategoryBadgeClass(category){
+  const c = String(category||'').toLowerCase();
+  return `badge-ll-${['safety','quality','schedule','technical'].includes(c) ? c : 'other'}`;
+}
+function renderLessonsLearnedList(equipmentId){
+  const list = document.getElementById('lessonsLearnedList');
+  if (!list) return;
+  const canAdd = !currentUserProfile || hasPermission('addLessonLearned');
+  const canDelete = !currentUserProfile || hasPermission('deleteLessonLearned');
+  const addBtn = document.getElementById('btnShowAddLesson');
+  if (addBtn) addBtn.style.display = canAdd ? '' : 'none';
+  const entries = lessonsLearnedFor(equipmentId).slice().sort((a,b)=> String(b.date||'').localeCompare(String(a.date||'')));
+  if (!entries.length){
+    list.innerHTML = '<div style="color:var(--text2);font-size:13px;">No lessons learned recorded yet for this equipment.</div>';
+    return;
+  }
+  list.innerHTML = entries.map(e=>{
+    const dateLabel = e.date ? new Date(e.date).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '-';
+    const editBtn = canAdd ? `<button type="button" class="subtle no-print ll-edit" data-ll-id="${e.id}" style="font-size:10px;padding:3px 6px;border:1px solid var(--border);">Edit</button>` : '';
+    const deleteBtn = canDelete ? `<button type="button" class="subtle no-print ll-delete" data-ll-id="${e.id}" style="font-size:10px;padding:3px 6px;color:var(--red);border:1px solid var(--border);">Delete</button>` : '';
+    return `<div class="lesson-card" data-ll-id="${e.id}">
+      <div class="lesson-head">
+        <span class="lesson-title">${escapeHtml(e.title||'Untitled lesson')}</span>
+        <span class="badge ${lessonCategoryBadgeClass(e.category)}">${escapeHtml(e.category||'Other')}</span>
+      </div>
+      <div class="lesson-meta">${dateLabel}${e.relatedActivity ? ' &middot; '+escapeHtml(e.relatedActivity) : ''}${e.createdBy ? ' &middot; by '+escapeHtml(e.createdBy) : ''}</div>
+      ${e.description ? `<div class="lesson-label">What happened</div><div class="lesson-text">${escapeHtml(e.description)}</div>` : ''}
+      ${e.recommendation ? `<div class="lesson-label">Recommendation</div><div class="lesson-text">${escapeHtml(e.recommendation)}</div>` : ''}
+      <div class="no-print" style="margin-top:6px;">${editBtn} ${deleteBtn}</div>
+    </div>`;
+  }).join('');
+  list.querySelectorAll('.ll-edit').forEach(btn=>{
+    btn.addEventListener('click', ()=> startEditLesson(equipmentId, btn.getAttribute('data-ll-id')));
+  });
+  list.querySelectorAll('.ll-delete').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      if (!confirm('Delete this lesson learned entry? This cannot be undone.')) return;
+      deleteLessonLearned(equipmentId, btn.getAttribute('data-ll-id'));
+      renderLessonsLearnedList(equipmentId);
+      renderDashLessonsPreview();
+    });
+  });
+}
+let editingLessonId = null;
+function resetAddLessonForm(){
+  document.getElementById('llDate').value = dateToInputValue(new Date());
+  document.getElementById('llCategory').value = 'Safety';
+  document.getElementById('llTitle').value = '';
+  document.getElementById('llRelatedActivity').value = '';
+  document.getElementById('llDescription').value = '';
+  document.getElementById('llRecommendation').value = '';
+  document.getElementById('llError').textContent = '';
+  editingLessonId = null;
+  const saveBtn = document.getElementById('btnSaveLesson');
+  if (saveBtn) saveBtn.textContent = 'Save lesson';
+}
+function startEditLesson(equipmentId, id){
+  const entry = lessonsLearnedFor(equipmentId).find(e=>e.id===id);
+  if (!entry) return;
+  document.getElementById('llDate').value = entry.date || dateToInputValue(new Date());
+  document.getElementById('llCategory').value = entry.category || 'Safety';
+  document.getElementById('llTitle').value = entry.title || '';
+  document.getElementById('llRelatedActivity').value = entry.relatedActivity || '';
+  document.getElementById('llDescription').value = entry.description || '';
+  document.getElementById('llRecommendation').value = entry.recommendation || '';
+  document.getElementById('llError').textContent = '';
+  editingLessonId = id;
+  document.getElementById('btnSaveLesson').textContent = 'Update lesson';
+  document.getElementById('addLessonForm').style.display = '';
+  document.getElementById('addLessonForm').scrollIntoView({behavior:'smooth', block:'center'});
+}
+on('btnShowAddLesson', 'click', ()=>{
+  resetAddLessonForm();
+  document.getElementById('addLessonForm').style.display = '';
+});
+on('btnCancelAddLesson', 'click', ()=>{
+  document.getElementById('addLessonForm').style.display = 'none';
+});
+on('btnSaveLesson', 'click', ()=>{
+  const equipmentId = state.currentReportEquipment;
+  if (!equipmentId) return;
+  const title = document.getElementById('llTitle').value.trim();
+  const errEl = document.getElementById('llError');
+  if (!title){ errEl.textContent = 'Give this lesson a short title first.'; return; }
+  const values = {
+    date: document.getElementById('llDate').value || dateToInputValue(new Date()),
+    category: document.getElementById('llCategory').value,
+    title,
+    relatedActivity: document.getElementById('llRelatedActivity').value.trim(),
+    description: document.getElementById('llDescription').value.trim(),
+    recommendation: document.getElementById('llRecommendation').value.trim()
+  };
+  if (editingLessonId){
+    updateLessonLearned(equipmentId, editingLessonId, values);
+  } else {
+    const entry = Object.assign({ id: genId(), createdBy: currentCloudUser ? currentCloudUser.email : null, createdAt: new Date().toISOString() }, values);
+    addLessonLearned(equipmentId, entry);
+  }
+  document.getElementById('addLessonForm').style.display = 'none';
+  editingLessonId = null;
+  renderLessonsLearnedList(equipmentId);
+  renderDashLessonsPreview();
+});
+function renderDashLessonsPreview(){
+  const section = document.getElementById('dashLessonsSection');
+  if (!section) return;
+  const f = currentFilters();
+  if (!f.sortField || f.sortField==='All'){ section.style.display = 'none'; return; }
+  const entries = lessonsLearnedFor(f.sortField).slice().sort((a,b)=> String(b.date||'').localeCompare(String(a.date||'')));
+  section.style.display = '';
+  document.getElementById('dashLessonsDesc').textContent = entries.length
+    ? `${entries.length} prior lesson${entries.length===1?'':'s'} recorded for ${f.sortField}.`
+    : `No lessons learned recorded yet for ${f.sortField}.`;
+  const listEl = document.getElementById('dashLessonsList');
+  if (!entries.length){ listEl.innerHTML = ''; return; }
+  listEl.innerHTML = entries.slice(0,5).map(e=>{
+    const dateLabel = e.date ? new Date(e.date).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '-';
+    return `<div class="lesson-card">
+      <div class="lesson-head">
+        <span class="lesson-title">${escapeHtml(e.title||'Untitled lesson')}</span>
+        <span class="badge ${lessonCategoryBadgeClass(e.category)}">${escapeHtml(e.category||'Other')}</span>
+      </div>
+      <div class="lesson-meta">${dateLabel}${e.relatedActivity ? ' &middot; '+escapeHtml(e.relatedActivity) : ''}</div>
+      ${e.recommendation ? `<div class="lesson-label">Recommendation</div><div class="lesson-text">${escapeHtml(e.recommendation)}</div>` : ''}
+    </div>`;
+  }).join('') + (entries.length>5 ? `<div style="color:var(--text2);font-size:12px;">...and ${entries.length-5} more. Open "Build Equipment Report" for the full list.</div>` : '');
 }
 function renderEquipmentImageGallery(equipmentId){
   const gallery = document.getElementById('erImageGallery');
@@ -4201,6 +5235,9 @@ function onWorkbookLoaded(wb, fileName, opts, rawBuf){
         qcPct: kpiSummary.qualityPct,
         qualityParts: kpiSummary.qualityParts
       };
+      const dailyMetaFields = { lti: state.history.lti[k], kpi: state.history.kpi[k] };
+      if (barChart) dailyMetaFields.barChart = barChart;
+      saveDailyMetaFieldsToCloud(k, dailyMetaFields);
     }
   });
   saveHistory(state.history);
@@ -4836,6 +5873,7 @@ on('btnSaveDailySnapshot', 'click', ()=>{
   state.history.emergencyMH[k] = { indirectMH: indirectEmergencyMH, directMH: directEmergencyMH };
   state.history.lti[k] = ltiOccurred;
   saveHistory(state.history);
+  saveDailyMetaFieldsToCloud(k, { lti: ltiOccurred, emergencyMH: state.history.emergencyMH[k] });
   rebuildRowsFromHistory();
   refreshAfterDataChange();
   alert('Saved for '+k+'.');
@@ -4879,6 +5917,7 @@ on('btnSaveKpiInputs', 'click', ()=>{
   if (!state.history.kpi) state.history.kpi = {};
   state.history.kpi[k] = result;
   saveHistory(state.history);
+  saveDailyMetaFieldsToCloud(k, { kpi: result });
   rebuildRowsFromHistory();
   refreshAfterDataChange();
   document.getElementById('kpiInputsStatus').textContent = `Saved for ${k}. Overall Schedule ${result.planningPct!=null? (result.planningPct*100).toFixed(1)+'%':'n/a'}, Quality ${(result.qcPct*100).toFixed(1)}%, HSSE ${(result.hseAchievedPct*100).toFixed(1)}%.`;
@@ -5056,17 +6095,35 @@ function openAllEntrySections(){
     btn.addEventListener('click', ()=>{
       document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
       btn.classList.add('active');
-      document.body.classList.remove('tab-progress','tab-kpi','tab-admin');
+      document.body.classList.remove('tab-progress','tab-kpi','tab-admin','tab-projectcontrol','tab-manpower');
       document.body.classList.add('tab-'+btn.getAttribute('data-tab'));
       if (btn.getAttribute('data-tab')==='admin') renderAdminPanel();
+      if (btn.getAttribute('data-tab')==='projectcontrol') renderProjectControlPanel();
+      if (btn.getAttribute('data-tab')==='manpower') renderManpowerPanel();
     });
   });
-  document.querySelectorAll('.admin-subtab-btn').forEach(btn=>{
+  document.querySelectorAll('.admin-subtab-btn[data-admin-tab]').forEach(btn=>{
     btn.addEventListener('click', ()=>{
-      document.querySelectorAll('.admin-subtab-btn').forEach(b=>b.classList.remove('active'));
-      document.querySelectorAll('.admin-subtab-panel').forEach(p=>p.classList.remove('active'));
+      document.querySelectorAll('#adminSubtabBar .admin-subtab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('#adminPanelSection .admin-subtab-panel').forEach(p=>p.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById('adminTab'+btn.getAttribute('data-admin-tab').charAt(0).toUpperCase()+btn.getAttribute('data-admin-tab').slice(1)).classList.add('active');
+    });
+  });
+  document.querySelectorAll('.admin-subtab-btn[data-pc-tab]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('#pcSubtabBar .admin-subtab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('#projectControlSection .admin-subtab-panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('pcTab'+btn.getAttribute('data-pc-tab').charAt(0).toUpperCase()+btn.getAttribute('data-pc-tab').slice(1)).classList.add('active');
+    });
+  });
+  document.querySelectorAll('.admin-subtab-btn[data-mp-tab]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('#mpSubtabBar .admin-subtab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('#manpowerSection .admin-subtab-panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('mpTab'+btn.getAttribute('data-mp-tab').charAt(0).toUpperCase()+btn.getAttribute('data-mp-tab').slice(1)).classList.add('active');
     });
   });
 })();
