@@ -108,6 +108,17 @@ tbody tr:hover{background:rgba(127,127,127,.06);}
 
   <div class="card">
     <div class="cardHead">
+      <div><h2>Bolt &amp; Torque Quick Reference</h2><div class="desc">Search by class, size or bolt size to get the mandatory bolting data for a joint &mdash; no job details needed</div></div>
+    </div>
+    <div class="toolbar" style="margin-bottom:12px;">
+      <input id="refSearch" placeholder="Search class, size, bolt size (e.g. 300, 6, 7/8)...">
+      <select id="refClassFilter"><option value="">All classes</option></select>
+    </div>
+    <div class="tblWrap" id="refTableWrap"></div>
+  </div>
+
+  <div class="card">
+    <div class="cardHead">
       <div><h2 id="formTitle">New Joint</h2><div class="desc">Enter joint details to compute the target torque</div></div>
     </div>
 
@@ -235,6 +246,78 @@ document.getElementById('btnTheme').addEventListener('click', ()=>{
   localStorage.setItem(THEME_KEY, next);
   renderQRCode(currentJointId);
 });
+
+/* ================= Bolt & Torque Quick Reference (searchable lookup) ================= */
+function buildReferenceRows(){
+  const rows=[];
+  Object.keys(flangeDB).map(Number).sort((a,b)=>a-b).forEach(cls=>{
+    Object.keys(flangeDB[cls]).map(Number).sort((a,b)=>a-b).forEach(size=>{
+      const d=flangeDB[cls][size];
+      const dry=torqueDB[d.bolt]||0;
+      rows.push({
+        cls, size, bolt:d.bolt, qty:d.qty,
+        torqueDry:Math.round(dry),
+        torqueLube:Math.round(dry*0.75)
+      });
+    });
+  });
+  return rows;
+}
+const REFERENCE_ROWS=buildReferenceRows();
+
+function populateRefClassFilter(){
+  const sel=document.getElementById('refClassFilter');
+  Object.keys(flangeDB).map(Number).sort((a,b)=>a-b).forEach(cls=>{
+    const o=document.createElement('option'); o.value=cls; o.text=cls+'#'; sel.add(o);
+  });
+}
+let refSearchTerm='';
+let refClassTerm='';
+function renderReferenceTable(){
+  const term=refSearchTerm.trim().toLowerCase();
+  const rows=REFERENCE_ROWS.filter(r=>{
+    if (refClassTerm && String(r.cls)!==refClassTerm) return false;
+    if (!term) return true;
+    return [r.cls+'#', r.size+'"', r.bolt, r.qty, r.torqueDry, r.torqueLube]
+      .some(v=>String(v).toLowerCase().includes(term));
+  });
+  const wrap=document.getElementById('refTableWrap');
+  if (!rows.length){
+    wrap.innerHTML='<div class="emptyNote">No bolting data matches that search.</div>';
+    return;
+  }
+  wrap.innerHTML=`<table>
+    <thead><tr>
+      <th>Flange Class</th><th>Size (in)</th><th>Bolt / Stud Size</th><th>Bolt Qty</th>
+      <th>Torque &mdash; Dry (Nm)</th><th>Torque &mdash; Lubricated (Nm)</th><th></th>
+    </tr></thead>
+    <tbody>${rows.map(r=>`
+      <tr>
+        <td>${r.cls}#</td>
+        <td>${r.size}"</td>
+        <td><span class="pill">${escapeHtml(r.bolt)}"</span></td>
+        <td>${r.qty}</td>
+        <td>${r.torqueDry} Nm</td>
+        <td>${r.torqueLube} Nm</td>
+        <td style="white-space:nowrap;text-align:right;"><button class="btn sm" data-use-cls="${r.cls}" data-use-size="${r.size}">Use in calculator</button></td>
+      </tr>`).join('')}
+    </tbody>
+  </table>
+  <div class="note" style="margin-top:10px;">Torque values assume a standard gasket factor (1.00, Spiral Wound). Use the calculator below to adjust for gasket type, lubrication and to save a traceable joint record. Bolt qty/size apply to RF and RTJ facings alike per ASME B16.5; gasket selection changes with facing, not the bolt pattern.</div>`;
+  wrap.querySelectorAll('[data-use-cls]').forEach(b=>b.addEventListener('click', ()=>{
+    useReferenceRow(b.getAttribute('data-use-cls'), b.getAttribute('data-use-size'));
+  }));
+}
+function useReferenceRow(cls, size){
+  document.getElementById('flangeClass').value=cls;
+  populateSizeDropdown();
+  document.getElementById('flangeSize').value=size;
+  calculate();
+  document.getElementById('formTitle').scrollIntoView({behavior:'smooth', block:'start'});
+  showToast(`Loaded ${cls}# / ${size}" into the calculator.`);
+}
+document.getElementById('refSearch').addEventListener('input', e=>{ refSearchTerm=e.target.value; renderReferenceTable(); });
+document.getElementById('refClassFilter').addEventListener('change', e=>{ refClassTerm=e.target.value; renderReferenceTable(); });
 
 /* ================= Dropdown population (single source of truth = flangeDB) ================= */
 function populateClassDropdown(){
@@ -482,6 +565,8 @@ populateSizeDropdown();
 updateGasket();
 calculate();
 renderHistory();
+populateRefClassFilter();
+renderReferenceTable();
 </script>
 </body>
 </html>
